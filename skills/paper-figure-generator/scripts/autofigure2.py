@@ -89,7 +89,7 @@ from transformers import AutoModelForImageSegmentation
 PROVIDER_CONFIGS = {
     "openrouter": {
         "base_url": "https://openrouter.ai/api/v1",
-        "default_image_model": "google/gemini-3-pro-image-preview",
+        "default_image_model": "google/gemini-nano-banana-3",
         "default_svg_model": "google/gemini-3-pro-preview",
     },
     "bianxie": {
