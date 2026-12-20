@@ -651,11 +651,12 @@ def git_recent_paths(days=COVERAGE_DAYS, timeout=15):
     return seen
 
 
-def git_uncommitted(timeout=10):
+def git_uncommitted(timeout=30):
     """Work in progress that has not been committed yet — the strongest signal that
     somebody is at a keyboard right now, and one nothing else on this page can see."""
     try:
-        out = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
+        # A timed-out status must leave the repository index unlocked.
+        out = subprocess.run(["git", "--no-optional-locks", "status", "--porcelain"], cwd=ROOT,
                              capture_output=True, text=True, timeout=timeout)
     except Exception:                                              # noqa: BLE001
         return None

@@ -64,6 +64,9 @@ Edit `docs/lineage.md`. Indentation is derivation — a child forked from its pa
   while its parent stays open.
 - Open a new node the moment a new line of work starts. A line nobody wrote down is invisible,
   and the page's "unattributed activity" section is where that failure shows up.
+- **Whoever submits a job writes its line.** Before a `qsub`, the job name must start with a
+  prefix an outline line carries; add the node in the same turn when the work is new. Do not
+  leave it for a later cleanup.
 
 ## When the tool is wrong
 

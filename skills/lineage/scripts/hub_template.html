@@ -1,0 +1,472 @@
+<title>Arbor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one calm column. Home = cluster floor plan, then what needs me, then projects.
+   Project page = a branch map drawn as rails and stations. Detail slides in from the right. */
+:root{
+  --bg:#f6f8fb; --surface:#ffffff; --sunk:#eef2f7; --line:#dfe5ee; --line-strong:#c5cedb;
+  --ink:#172033; --ink-2:#4d5a72; --ink-3:#8590a5;
+  --mine:#3f51e0; --mine-soft:#e8ebff; --mine-ink:#ffffff;
+  --other:#9aa5b8; --other-soft:#e9edf3;
+  --run:#12a06b; --run-soft:#dff5ec; --warn:#c77a06; --warn-soft:#fdf1da; --bad:#d6404a; --bad-soft:#fde8ea;
+  --done:#6b7a94;
+  --shadow:0 1px 2px rgba(23,32,51,.05),0 8px 24px rgba(23,32,51,.06);
+  --f-body:"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --f-head:"Space Grotesk","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --f-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#10141c; --surface:#181e29; --sunk:#131822; --line:#283142; --line-strong:#3a465b;
+  --ink:#e8ecf4; --ink-2:#aab4c6; --ink-3:#74809a;
+  --mine:#7d8cff; --mine-soft:#252c55; --mine-ink:#0d1020;
+  --other:#5d6980; --other-soft:#222a38;
+  --run:#35c48d; --run-soft:#143427; --warn:#e3a13a; --warn-soft:#3a2c10; --bad:#f0707a; --bad-soft:#3d1a1f;
+  --done:#8d9ab3; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3); color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#10141c; --surface:#181e29; --sunk:#131822; --line:#283142; --line-strong:#3a465b;
+  --ink:#e8ecf4; --ink-2:#aab4c6; --ink-3:#74809a;
+  --mine:#7d8cff; --mine-soft:#252c55; --mine-ink:#0d1020;
+  --other:#5d6980; --other-soft:#222a38;
+  --run:#35c48d; --run-soft:#143427; --warn:#e3a13a; --warn-soft:#3a2c10; --bad:#f0707a; --bad-soft:#3d1a1f;
+  --done:#8d9ab3; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3); color-scheme:dark }
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding-block:28px 72px;
+  padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--mine);outline-offset:2px;border-radius:6px}
+h1,h2,h3{font-family:var(--f-head);font-weight:600;margin:0;text-wrap:balance}
+.num{font-variant-numeric:tabular-nums}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+.brand{font:650 26px var(--f-head);letter-spacing:-.02em;display:inline-flex;align-items:center;gap:12px}
+.crumb{color:var(--ink-3)} .crumb b{color:var(--ink);font-weight:600}
+.back{color:var(--ink-2);font-weight:500} .back:hover{color:var(--mine)}
+.fresh{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+.fresh i{width:7px;height:7px;border-radius:50%;background:var(--run)}
+.tools{display:inline-flex;gap:6px} .tools button{height:31px;min-width:34px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:999px} .tools button:hover{color:var(--mine);border-color:var(--line-strong)}
+.tools .sun{display:none} :root[data-theme="dark"] .tools .sun{display:block} :root[data-theme="dark"] .tools .moon{display:none}
+.tools button:disabled{cursor:default;color:var(--mine)} .tools .spin svg{animation:spin .9s linear infinite} @keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.tools .spin svg{animation:none}}
+.fresh.old{background:var(--warn-soft);border-color:transparent;color:var(--warn)} .fresh.old i{background:var(--warn)}
+
+section{margin-top:40px} section:first-of-type{margin-top:0}
+.sec-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.sec-h h2{font-size:14px;letter-spacing:.02em;color:var(--ink-2);font-family:var(--f-body);font-weight:600}
+.sec-h span{font-size:13px;color:var(--ink-3)}
+
+/* cluster */
+.answer{font:600 clamp(26px,4vw,36px)/1.2 var(--f-head);letter-spacing:-.02em}
+.answer em{font-style:normal;color:var(--run)}
+.answer-sub{color:var(--ink-2);margin-top:6px}
+.nodes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
+.node{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.node-h{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}
+.node-h b{font:600 14px var(--f-head)} .node-h span{color:var(--ink-3)}
+.gpu{border-radius:10px;padding:10px 12px;min-height:92px;display:flex;flex-direction:column;gap:3px;min-width:0;width:100%}
+.gpu .who{font-weight:600;font-size:13px}
+.gpu .what{font-size:12.5px;line-height:1.4;overflow-wrap:anywhere}
+.gpu .t{font-size:11.5px;margin-top:auto;opacity:.85}
+.gpu.idle{border:1.5px dashed var(--line-strong);color:var(--ink-3);justify-content:center;align-items:center}
+.gpu.idle .who{color:var(--run);font-weight:600}
+.gpu.other{background:var(--other-soft);color:var(--ink-2)}
+.gpu.mine{background:var(--mine);color:var(--mine-ink);box-shadow:var(--shadow)}
+.gpu.mine:hover{filter:brightness(1.07)}
+.node.host{grid-column:span 2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))} .node.host .node-h{grid-column:1/-1}
+section.host{margin-top:26px} section.host .nodes{margin-top:0} section.host .sec-h{margin-bottom:10px}
+.bar{height:3px;border-radius:2px;background:color-mix(in srgb,currentColor 25%,transparent);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:currentColor;border-radius:2px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:var(--ink-3);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:4px;display:inline-block}
+.sw.mine{background:var(--mine)} .sw.other{background:var(--other-soft);border:1px solid var(--line-strong)} .sw.idle{border:1.5px dashed var(--line-strong)}
+
+/* attention */
+.todo{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.todo-item{display:flex;align-items:stretch;border-top:1px solid var(--line)} .todo-item:first-child{border-top:0}
+.todo-row{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;flex:1;min-width:0}
+.ack{flex:none;align-self:center;margin-right:14px;font-size:12.5px;color:var(--ink-3);border:1px solid var(--line);border-radius:999px;padding:4px 11px} .ack:hover{color:var(--mine);border-color:var(--line-strong)}
+.unack{margin-top:10px;font-size:12.5px;color:var(--ink-3)} .unack:hover{color:var(--mine)}
+button.todo-row:hover{background:var(--sunk)}
+.tag{flex:none;font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;white-space:nowrap;margin-top:1px}
+.tag.bad{background:var(--bad-soft);color:var(--bad)} .tag.warn{background:var(--warn-soft);color:var(--warn)}
+.todo-row .body{min-width:0;flex:1} .todo-row .ttl{font-weight:500} .todo-row .sub{font-size:13px;color:var(--ink-3)}
+.todo-row .proj{flex:none;font-size:12.5px;color:var(--ink-3);white-space:nowrap}
+
+/* projects */
+.projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.proj-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;width:100%}
+.proj-card:hover{border-color:var(--mine);box-shadow:var(--shadow)}
+.proj-card h3{font-size:18px} .proj-card .sub{font-size:13px;color:var(--ink-3)}
+.stats{display:flex;gap:18px;flex-wrap:wrap}
+.stat b{display:block;font:600 22px var(--f-head)} .stat span{font-size:12.5px;color:var(--ink-3)}
+.stat.bad b{color:var(--bad)} .stat.warn b{color:var(--warn)} .stat.run b{color:var(--run)}
+.mini{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--sunk)} .mini i{display:block;height:100%}
+
+/* project page */
+.p-head h1{font-size:28px;letter-spacing:-.02em} .p-head p{margin:6px 0 0;color:var(--ink-2)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 14px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 13px;font-size:13.5px;color:var(--ink-2);display:inline-flex;gap:7px;align-items:center}
+.chip b{font-weight:600;color:var(--ink)} .chip:hover{border-color:var(--line-strong)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)} .chip[aria-pressed="true"] b{color:var(--bg)}
+.map{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 6px 8px 10px;overflow-x:auto}
+.row{display:flex;align-items:center;height:40px;width:100%;border-radius:8px;min-width:520px}
+button.row:hover{background:var(--sunk)} .row.sel{background:var(--mine-soft)}
+.row svg{flex:none;display:block}
+.row .nm{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:6px}
+.row.d0 .nm{font-weight:600} .row.closed .nm{color:var(--ink-3)}
+.row .ver{flex:none;font:12px var(--f-mono);color:var(--ink-2);background:var(--sunk);border-radius:5px;padding:1px 7px;margin-left:10px}
+.row .st{flex:none;font-size:12.5px;width:84px;text-align:right;color:var(--ink-3);margin-left:10px}
+.row .dt{flex:none;font-size:12.5px;width:96px;text-align:right;color:var(--ink-3);padding-right:10px;white-space:nowrap}
+.row.more .nm{color:var(--ink-3);font-size:13px;font-weight:400}
+.st.block{color:var(--bad);font-weight:600} .st.stalled{color:var(--warn)} .st.run{color:var(--run);font-weight:600}
+.rail{stroke:var(--line-strong);stroke-width:1.5;fill:none;stroke-linecap:round}
+.empty{padding:36px 16px;text-align:center;color:var(--ink-3)}
+.joblist{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.job{display:flex;gap:12px;align-items:center;padding:11px 16px;border-top:1px solid var(--line);font-size:14px}
+.job:first-child{border-top:0} .job .jn{flex:1;min-width:0;font-weight:500} .job .jt{color:var(--ink-3);font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+button.job{width:100%} button.job:hover{background:var(--sunk)} .job .jc{flex:none;font-size:12px;color:var(--ink-3);background:var(--sunk);border-radius:5px;padding:1px 7px}
+section.jobs-cluster{margin-top:26px} .jobs-cluster .sec-h{margin-bottom:10px} .sec-h .gsay{font-size:14px;color:var(--ink)} .sec-h .gold{color:var(--warn)}
+
+/* panel */
+.scrim{position:fixed;inset:0;background:rgba(16,20,28,.28);z-index:20}
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--surface);z-index:21;box-shadow:-12px 0 40px rgba(16,20,28,.16);
+  padding:calc(22px + env(safe-area-inset-top,0px)) 22px 28px;overflow-y:auto;display:flex;flex-direction:column;gap:18px}
+.panel .x{align-self:flex-end;color:var(--ink-3);font-size:13px} .panel .x:hover{color:var(--ink)}
+.panel h3{font-size:20px;line-height:1.3} .panel .full{font-size:13px;color:var(--ink-3);margin-top:4px}
+.path{font-size:13px;color:var(--ink-3)} .path b{color:var(--ink-2);font-weight:500}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;border-radius:999px;padding:3px 11px;background:var(--sunk);color:var(--ink-2)}
+.pill.block{background:var(--bad-soft);color:var(--bad)} .pill.stalled{background:var(--warn-soft);color:var(--warn)}
+.pill.run,.pill.active{background:var(--run-soft);color:var(--run)}
+.kv{display:flex;flex-direction:column;gap:4px} .kv label{font-size:12.5px;color:var(--ink-3);font-weight:500} .kv p{margin:0;overflow-wrap:anywhere}
+details{border-top:1px solid var(--line);padding-top:14px} summary{cursor:pointer;font-size:13px;color:var(--ink-3)}
+.tech{margin-top:10px;display:flex;flex-direction:column;gap:8px;font:12.5px var(--f-mono);color:var(--ink-2)}
+.tech div{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--sunk);border-radius:8px;padding:7px 10px;overflow-wrap:anywhere}
+.tech button{font:12px var(--f-body);color:var(--mine);flex:none}
+
+@media (max-width:820px){ .nodes{grid-template-columns:repeat(2,minmax(0,1fr))} .row .dt{display:none} .todo-row .proj{display:none} }
+@media (prefers-reduced-motion:no-preference){ .panel{animation:in .18s ease-out} @keyframes in{from{transform:translateX(24px);opacity:0}} }
+</style>
+
+<div class="wrap">
+  <div class="top" id="top"></div>
+  <main id="app"></main>
+</div>
+<div id="overlay"></div>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+D.cluster = D.clusters.find(c => c.kind === 'nodes');
+for (const j of D.jobs) if (j.node && j.state === 'F' && j.at * 1000 > Date.now() - 14 * 86400e3) { const n = (D.projects.find(p => p.id === j.project)?.nodes || []).find(n => n.id === j.node); if (n) n._ran = true; }
+for (const p of D.projects) for (const n of p.nodes || []) if (n.jobs > 0 && n.lifecycle === 'open')
+  for (let x = n; x && x.parent; ) { x = p.nodes.find(y => y.id === x.parent); if (x && x.lifecycle === 'open') x._run = true; }
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const app = $('#app'), topEl = $('#top'), overlay = $('#overlay');
+const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+const EN = store.get('arbor-lang') === 'en';
+document.documentElement.lang = EN ? 'en' : 'zh';
+const t = window.t = (zh, en) => EN ? en : zh;
+const nm = n => EN ? (n.en || n.name) : (n.short || n.name);          // a line's display name
+const cname = c => EN ? (c.name_en || c.name) : c.name;                // a cluster's display name
+const usr = u => u === '未知用户' ? t(u, 'unknown user') : u;
+const SEP = EN ? ', ' : '、';
+
+/* ---------- time ---------- */
+function ago(iso){
+  const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
+  if (m < 1) return t('刚刚', 'just now');
+  if (m < 60) return m + t(' 分钟前', ' min ago');
+  if (m < 60*36) return Math.round(m/60) + t(' 小时前', ' h ago');
+  return Math.round(m/1440) + t(' 天前', ' d ago');
+}
+const ageMin = iso => (Date.now() - new Date(iso)) / 60000;
+function dur(min){ const h = Math.floor(min/60), m = Math.round(min%60); return EN ? (h ? `${h} h ${m} min` : `${m} min`) : h ? `${h} 小时 ${m} 分` : `${m} 分钟`; }
+function day(iso){ if(!iso) return ''; const d = new Date(iso); return EN ? d.toLocaleDateString('en-AU', {day:'numeric', month:'short'}) : `${d.getMonth()+1}月${d.getDate()}日`; }
+
+/* ---------- status vocabulary ---------- */
+const ST = {
+  block:  {label:t('挡着投稿', 'Blocks submission'), color:'var(--bad)'},
+  run:    {label:t('运行中', 'Running'),   color:'var(--run)'},
+  active: {label:t('进行中', 'In progress'),   color:'var(--mine)'},
+  stalled:{label:t('待下结论', 'Awaiting verdict'), color:'var(--warn)'},
+  dormant:{label:t('搁置', 'Dormant'),   color:'var(--ink-3)'},
+  plan:   {label:t('已计划', 'Planned'),   color:'var(--ink-3)'},
+  note:   {label:t('待判断', 'To assess'),   color:'var(--ink-3)'},
+  done:   {label:t('成立', 'Holds'),     color:'var(--done)'},
+  refuted:{label:t('被否定', 'Refuted'),   color:'var(--done)'},
+};
+function st(n){
+  if (n.lifecycle === 'cashed') return 'done';
+  if (n.lifecycle === 'falsified') return 'refuted';
+  if (n.blocks) return 'block';
+  if (n.jobs > 0 || n._run) return 'run';
+  // jobs ended and nothing picked the line up: recent means a verdict is due, old means it was set aside
+  if (n.group === 'stalled' || (n.group === 'planned' && n._ran))
+    return n._ran || (n.last_activity && ageMin(n.last_activity) < 14 * 1440) ? 'stalled' : 'dormant';
+  return ({planned:'plan', notrace:'note'})[n.group] || 'active';
+}
+const isOpen = n => n.lifecycle === 'open';
+const ver = n => (n.versions || [])[0] || '';
+
+/* ---------- top bar ---------- */
+let refreshing = false;
+function renderTop(proj){
+  const c = D.cluster, old = c.error || !c.collected_at || ageMin(c.collected_at) > 15;
+  topEl.innerHTML = proj
+    ? `<button class="back" data-go="">← ${t('总览', 'Overview')}</button><span class="crumb">/ <b>${esc(proj.title)}</b></span>`
+    : `<span class="brand"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#3f51e0"/><path d="M12 19V11M12 14L7.5 9.5M12 11l4.5-4.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="7.5" cy="9" r="1.9" fill="#fff"/><circle cx="16.5" cy="6.5" r="1.9" fill="#fff"/><circle cx="12" cy="19" r="1.6" fill="#fff"/></svg>Arbor</span>`;
+  topEl.insertAdjacentHTML('beforeend',
+    `<span class="fresh ${old?'old':''}" title="${esc(c.error || c.collected_at)}"><i></i>${c.collected_at ? `${esc(cname(c))} ${t('更新于', 'updated')} ${ago(c.collected_at)}` : t('读不到集群数据', 'Cluster unreachable')}</span><span class="tools">${location.protocol.startsWith('http') ? `<button data-refresh class="${refreshing ? 'spin' : ''}" ${refreshing ? 'disabled' : ''} title="${t('立即重新读取集群状态', 'Re-read cluster status now')}" aria-label="${t('立即刷新', 'Refresh now')}"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/></svg></button>` : ''}<button data-lang aria-label="${t('切换到英文', 'Switch to Chinese')}">${EN ? '中文' : 'EN'}</button><button data-theme-toggle aria-label="${t('切换深浅色', 'Toggle dark mode')}"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/><g class="sun" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button></span>`);
+}
+
+/* ---------- home ---------- */
+const jobLabel = j => j.line ? `${esc(EN ? j.line_en || j.line : j.line)} › ${esc(j.version)}` : esc(j.name);
+function gpuTile(g){
+  if (g.state === 'idle') return `<div class="gpu idle"><span class="who">${t('空闲', 'Idle')}</span></div>`;
+  const j = g.job, pct = Math.min(100, Math.round(100 * j.elapsed_min / j.limit_min));
+  const time = `${EN ? `${dur(j.elapsed_min)} of ${Math.round(j.limit_min/60)} h` : `已运行 ${dur(j.elapsed_min)}，最多 ${Math.round(j.limit_min/60)} 小时`}<div class="bar"><i style="width:${pct}%"></i></div>`;
+  if (g.state === 'mine' && !j.project)
+    return `<div class="gpu mine"><span class="who">${j.group ? `${t('我的', 'Mine')} · ${esc(j.group)}${t('（未登记）', ' (unregistered)')}` : t('我的 · 未归属任务', 'Mine · no project')}</span>
+      <span class="what">${esc(j.name)}</span><span class="t num">${time}</span></div>`;
+  if (g.state === 'mine')
+    return `<button class="gpu mine" data-go="p-${esc(j.project)}" ${j.node ? `data-node="${esc(j.node)}"` : ''} aria-label="${t('我的任务，打开', 'My job, open')} ${esc(j.project_title)}">
+      <span class="who">${t('我的', 'Mine')} · ${esc(j.project_title)}</span>
+      <span class="what">${jobLabel(j)}</span><span class="t num">${time}</span></button>`;
+  return `<div class="gpu other"><span class="who">${esc(usr(j.user))}</span>
+      <span class="what">${t('其他用户的任务', 'Another user’s job')}</span><span class="t num">${time}</span></div>`;
+}
+function renderHome(){
+  renderTop();
+  const c = D.cluster, all = c.nodes.flatMap(n => n.gpus);
+  const idle = all.filter(g => g.state==='idle').length, mine = all.filter(g => g.state==='mine').length, other = all.length - idle - mine;
+  const others = [...new Set(all.filter(g => g.state==='other').map(g => g.job.user))];
+  let h = `<section>
+    <div class="sec-h"><h2>${EN ? `${esc(cname(c))} right now` : `${esc(c.name)} 集群现在`}</h2></div>
+    <div class="answer">${!c.nodes.length ? t('暂时读不到集群状态', 'Cluster state unavailable') : idle ? (EN ? `<em class="num">${idle}</em> GPU${idle > 1 ? 's' : ''} idle, a job would start now` : `有 <em class="num">${idle}</em> 块 GPU 空闲，现在提交不用排队`) : t('没有空闲的 GPU', 'No idle GPU')}</div>
+    <div class="answer-sub">${!c.nodes.length ? esc(c.error || '') : EN ? `${all.length} in total: I hold ${mine}, ${other ? `${esc(others.map(usr).join(', '))} holds ${other}` : 'nobody else holds any'}. ${c.queued} job${c.queued === 1 ? '' : 's'} queued${c.queued ? `, ${c.my_queued} mine` : ''}.` : `共 ${all.length} 块：我在用 ${mine} 块，${other ? `${esc(others.join('、'))} 在用 ${other} 块` : '没有其他人在用'}。排队中的任务 ${c.queued} 个${c.queued ? `，其中我的 ${c.my_queued} 个` : ''}。`}</div>
+    <div class="nodes">${c.nodes.map(n => `<div class="node">
+      <div class="node-h"><b>${esc(n.name)}</b><span>${n.gpus.filter(g=>g.state==='idle').length} / ${n.gpus.length} ${t('空闲', 'idle')}</span></div>
+      ${n.gpus.map(gpuTile).join('')}</div>`).join('')}</div>
+    <div class="legend"><span><i class="sw mine"></i>${t('我的任务', 'My jobs')}</span><span><i class="sw other"></i>${t('其他用户', 'Other users')}</span><span><i class="sw idle"></i>${t('空闲', 'Idle')}</span>
+      <span>${t('按排队系统的分配统计，已分配的 GPU 不一定在满负荷计算', 'Counted from scheduler allocations; an allocated GPU is not necessarily busy')}</span></div>
+  </section>`;
+  h += D.clusters.filter(x => x.kind === 'host').map(hostCluster).join('');
+  h += D.clusters.filter(x => x.kind === 'jobs').map(jobsCluster).join('');
+
+  const sig = a => a.p.id + '|' + a.kind + '|' + a.title + '|' + a.detail + '|' + (a.key || '');
+  const acked = new Set(JSON.parse(store.get('arbor-ack') || '[]'));
+  const every = D.projects.flatMap(p => (p.attention || []).map(a => ({...a, p})));
+  store.set('arbor-ack', JSON.stringify(every.map(sig).filter(x => acked.has(x))));   // forget items that no longer exist
+  const todo = every.filter(a => !acked.has(sig(a))), nAck = every.length - todo.length;
+  h += `<section><div class="sec-h"><h2>${t('需要处理', 'Needs attention')}</h2><span>${todo.length ? todo.length + t(' 件', '') : ''}</span></div>
+    <div class="todo">${todo.length ? todo.map(a => `<div class="todo-item"><button class="todo-row" data-go="p-${esc(a.p.id)}" ${a.node ? `data-node="${esc(a.node)}"` : ''}>
+      <span class="tag ${a.level}">${esc(EN ? a.kind_en : a.kind)}</span>
+      <span class="body"><div class="ttl">${esc(EN ? a.title_en : a.title)}</div><div class="sub">${esc(EN ? a.detail_en : a.detail)}</div></span>
+      <span class="proj">${esc(a.p.title)}${ageMin(a.p.collected_at) > 1440 ? ` · ${t('截至', 'as of')} ${day(a.p.collected_at)}` : ''}</span></button>
+      <button class="ack" data-ack="${esc(sig(a))}">${t('知道了', 'Got it')}</button></div>`).join('')
+      : `<div class="empty">${t('现在没有需要处理的事项', 'Nothing needs attention right now')}</div>`}</div>
+    ${nAck ? `<button class="unack" data-unack>${EN ? `${nAck} acknowledged · show again` : `已确认 ${nAck} 件 · 重新显示`}</button>` : ''}</section>`;
+
+  h += `<section><div class="sec-h"><h2>${t('项目', 'Projects')}</h2><span>${D.projects.length}${t(' 个', '')}</span></div><div class="projects">${D.projects.map(projCard).join('')}</div></section>`;
+  app.innerHTML = h;
+}
+function hostCluster(c){
+  const g = c.gpus || [], idle = g.filter(x => x.state === 'idle').length, old = c.error || !c.collected_at || ageMin(c.collected_at) > 15;
+  const gb = m => Math.round(m / 1024);
+  const tile = x => { if (x.state === 'idle') return `<div class="gpu idle"><span class="who">${t('空闲', 'Idle')}</span></div>`;
+    const users = [...new Set(x.procs.map(p => p.user))], up = Math.max(...x.procs.map(p => p.elapsed_min));
+    return `<div class="gpu ${x.state}"><span class="who">${esc(users.map(u => u === c.user ? t('我', 'Me') : usr(u)).join(SEP))}</span>
+      <span class="what">${t('显存', 'Memory')} ${gb(x.mem_used)} / ${gb(x.mem_total)} GB</span>
+      <span class="t num">${EN ? `Load ${esc(x.util)}% · up ${dur(up)}` : `负载 ${esc(x.util)}% · 已运行 ${dur(up)}`}<div class="bar"><i style="width:${Math.min(100, x.util)}%"></i></div></span></div>`; };
+  return `<section class="host" data-cluster="${esc(c.name)}"><div class="sec-h"><h2>${esc(cname(c))}</h2>
+    <span class="gsay">${!g.length ? t('暂时读不到这台服务器', 'Server unreachable') : idle ? (EN ? `${idle} GPU${idle > 1 ? 's' : ''} idle` : `有 ${idle} 块 GPU 空闲`) : t('没有空闲的 GPU', 'No idle GPU')}</span>
+    <span class="${old ? 'gold' : ''}" title="${esc(c.error || c.collected_at)}">${c.collected_at ? `${t('更新于', 'updated')} ${ago(c.collected_at)}` : ''}${c.error ? ` · ${esc(c.error)}` : ''}</span></div>
+    ${g.length ? `<div class="nodes"><div class="node host"><div class="node-h"><b>${g.length} × ${esc(g[0].model)}</b><span>${idle} / ${g.length} ${t('空闲 · 实测负载', 'idle · measured load')}</span></div>${g.map(tile).join('')}</div></div>` : ''}</section>`;
+}
+function jobsCluster(c){
+  const live = D.jobs.filter(j => j.cluster === c.name && j.state !== 'F');
+  const run = live.filter(j => j.state === 'R').length, q = live.filter(j => j.state === 'Q' || j.state === 'H').length;
+  const old = c.error || !c.collected_at || ageMin(c.collected_at) > 15;
+  const say = EN ? (!c.collected_at ? `My jobs on ${esc(cname(c))} are unavailable` : live.length ? `${run} of my jobs running, ${q} queued` : `No job of mine is running or queued on ${esc(cname(c))}`)
+    : !c.collected_at ? `暂时读不到我在 ${esc(c.name)} 上的任务` : live.length ? `我有 ${run} 个任务在跑，${q} 个在排队`
+    : `我在 ${esc(c.name)} 上没有在跑或排队的任务`;
+  return `<section class="jobs-cluster" data-cluster="${esc(c.name)}"><div class="sec-h"><h2>${esc(cname(c))}</h2>
+    <span class="gsay">${say}</span><span class="${old ? 'gold' : ''}" title="${esc(c.error || c.collected_at)}">${c.collected_at ? `${t('更新于', 'updated')} ${ago(c.collected_at)}` : ''}${c.error ? ` · ${esc(c.error)}` : ''}</span></div>
+    ${live.length ? `<div class="joblist">${live.map(j => jobRow(j, true)).join('')}</div>` : ''}</section>`;
+}
+function jobRow(j, link){
+  const q = j.state==='Q' || j.state==='H', fail = j.exit != null && j.exit !== 0;
+  const inner = `<i class="dot" style="background:${j.state==='R'?'var(--run)':fail?'var(--bad)':q?'var(--mine)':j.exit == null && j.elapsed_min<1?'var(--warn)':'var(--line-strong)'}"></i>
+    <span class="jn">${link && (j.project_title || j.group) ? esc(j.project_title || j.group) + ' · ' : ''}${jobLabel(j)}</span>${!link && D.clusters.length > 1 ? `<span class="jc">${esc(cname(D.clusters.find(c => c.name === j.cluster) || {name: j.cluster}))}</span>` : ''}
+    <span class="jt num">${EN ? (j.state==='R' ? `Running · ${dur(j.elapsed_min)}` : q ? 'Queued' : fail ? (j.exit > 128 || j.exit < 0 ? 'Killed' : `Failed (exit ${esc(j.exit)})`) : j.exit == null && j.elapsed_min<1 ? 'Ended within a minute' : `Finished · ran ${dur(j.elapsed_min)}`)
+      : j.state==='R' ? `运行中 · 已运行 ${dur(j.elapsed_min)}` : q ? '排队中' : fail ? (j.exit > 128 || j.exit < 0 ? '被终止' : `失败（退出码 ${esc(j.exit)}）`)
+      : j.exit == null && j.elapsed_min<1 ? '不到 1 分钟就结束了' : `已结束 · 运行了 ${dur(j.elapsed_min)}`}</span>`;
+  return link && j.project ? `<button class="job" data-go="p-${esc(j.project)}" ${j.node ? `data-node="${esc(j.node)}"` : ''}>${inner}</button>` : `<div class="job">${inner}</div>`;
+}
+function projCard(p){
+  const running = D.jobs.filter(j => j.project === p.id && j.state === 'R').length;
+  if (!p.nodes) return `<button class="proj-card" data-go="p-${esc(p.id)}">
+    <div><h3>${esc(p.title)}</h3><div class="sub">${esc(p.subtitle)}</div></div>
+    <div class="stats"><div class="stat run"><b class="num">${running}</b><span>${t('个任务在集群上跑', running === 1 ? 'job running' : 'jobs running')}</span></div></div>
+    <div class="sub">${t('还没有建立实验地图，目前只能看到任务列表', 'No experiment map yet, only the job list')}</div></button>`;
+  const k = count(p.nodes);
+  const seg = [['block','var(--bad)'],['active','var(--mine)'],['stalled','var(--warn)'],['dormant','var(--line-strong)'],['note','var(--line-strong)'],['closed','var(--other-soft)']];
+  const tot = p.nodes.length;
+  return `<button class="proj-card" data-go="p-${esc(p.id)}">
+    <div><h3>${esc(p.title)}</h3><div class="sub">${esc(p.subtitle)}</div></div>
+    <div class="stats">
+      <div class="stat"><b class="num">${k.open}</b><span>${t('条线进行中', 'open lines')}</span></div>
+      ${k.block ? `<div class="stat bad"><b class="num">${k.block}</b><span>${t('挡着投稿', 'blocking')}</span></div>` : ''}
+      <div class="stat warn"><b class="num">${k.stalled}</b><span>${t('待下结论', 'awaiting verdict')}</span></div>
+      <div class="stat"><b class="num">${k.closed}</b><span>${t('已结束', 'closed')}</span></div>
+    </div>
+    <div class="mini" aria-hidden="true">${seg.map(([s,c]) => `<i style="width:${100*(s==='active'?k.active+k.run+k.plan:k[s])/tot}%;background:${c}"></i>`).join('')}</div>
+    <div class="sub">${EN ? `Map updated ${ago(p.collected_at)} (${day(p.collected_at)}) · ${running ? `${running} job${running > 1 ? 's' : ''} running` : 'no job running'}` : `实验地图更新于 ${ago(p.collected_at)}（${day(p.collected_at)}）${running ? ` · ${running} 个任务在跑` : ' · 集群上没有任务在跑'}`}</div></button>`;
+}
+function count(nodes){
+  const k = {open:0, closed:0, block:0, run:0, active:0, stalled:0, dormant:0, plan:0, note:0, done:0, refuted:0};
+  for (const n of nodes){ const s = st(n); k[s]++; isOpen(n) ? k.open++ : k.closed++; }
+  return k;
+}
+
+/* ---------- project page ---------- */
+let filter = 'open', expanded = new Set(), selected = null;
+const FILTERS = [['open',t('进行中','Open')],['block',t('挡着投稿','Blocking')],['active',t('有进展','Moving')],['stalled',t('待下结论','Awaiting verdict')],['dormant',t('搁置','Dormant')],['note',t('待判断','To assess')],['all',t('全部','All')]];
+function match(n, f){
+  if (f === 'all') return true;
+  if (f === 'open') return isOpen(n);
+  if (f === 'active') return ['active','run','plan'].includes(st(n));
+  return st(n) === f;
+}
+function buildRows(p){
+  const kids = new Map(); for (const n of p.nodes){ const k = n.parent || ''; (kids.get(k) || kids.set(k, []).get(k)).push(n); }
+  const memo = new Map();
+  const has = n => { if (memo.has(n.id)) return memo.get(n.id);
+    const v = match(n, filter) || (kids.get(n.id) || []).some(has); memo.set(n.id, v); return v; };
+  const size = n => 1 + (kids.get(n.id) || []).reduce((a, c) => a + size(c), 0);
+  const rows = [];
+  (function walk(list, depth, guides, showAll, parentId){
+    // expanding a parent reveals only its hidden children; children that match keep their own filtering
+    const vis = showAll || expanded.has(parentId) ? list : list.filter(has);
+    const hidden = list.length - vis.length, hiddenN = list.filter(n => !vis.includes(n)).reduce((a, n) => a + size(n), 0);
+    vis.forEach((n, i) => {
+      const last = i === vis.length - 1 && !(hidden && depth > 0);
+      const ch = kids.get(n.id) || [], all = showAll || !has(n);
+      const visCh = all || expanded.has(n.id) ? ch : ch.filter(has);
+      rows.push({n, depth, guides, last, hasKids: visCh.length > 0 || (!all && ch.length > visCh.length)});
+      walk(ch, depth + 1, [...guides, !last], all, n.id);
+    });
+    if (hidden && depth > 0) rows.push({more: hiddenN, parentId, depth, guides, last: true});
+  })(kids.get('') || [], 0, [], false, '');
+  return rows;
+}
+const runFor = (p, n) => { const js = D.jobs.filter(j => j.project === p.id && j.node === n.id), r = js.find(j => j.state === 'R'), l = js[0];
+  return r ? (EN ? Math.round(r.elapsed_min / 60) + ' h so far' : '已跑 ' + Math.round(r.elapsed_min / 60) + ' 小时') : !l ? '' : l.state !== 'F' ? t('排队中', 'queued') : l.exit ? t('上次失败', 'last run failed') : l.exit == null && l.elapsed_min < 1 ? t('上次秒退', 'last run died') : t('上次已跑完', 'last run done'); };
+const W = 22, H = 40;
+function rail(r){
+  const w = (r.depth + 1) * W, cx = r.depth * W + W/2, cy = H/2; let d = '';
+  r.guides.slice(1).forEach((g, i) => { if (g) { const x = i * W + W/2; d += `M${x} 0V${H}`; } });
+  if (r.depth > 0){ const px = cx - W; d += `M${px} 0V${cy-8}Q${px} ${cy} ${px+8} ${cy}H${cx-7}`; if (!r.last) d += `M${px} ${cy-8}V${H}`; }
+  if (r.hasKids) d += `M${cx} ${cy+7}V${H}`;
+  let mark;
+  if (r.more) mark = `<circle cx="${cx}" cy="${cy}" r="2.5" fill="var(--line-strong)"/>`;
+  else { const s = st(r.n), c = ST[s].color;
+    if (s === 'done') mark = `<circle cx="${cx}" cy="${cy}" r="6" fill="${c}"/><path d="M${cx-2.8} ${cy+.2}l2 2 3.6-4" stroke="var(--surface)" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    else if (s === 'refuted') mark = `<circle cx="${cx}" cy="${cy}" r="6" fill="var(--surface)" stroke="${c}" stroke-width="1.5"/><path d="M${cx-2.3} ${cy-2.3}l4.6 4.6M${cx+2.3} ${cy-2.3}l-4.6 4.6" stroke="${c}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
+    else if (s === 'plan' || s === 'note' || s === 'dormant') mark = `<circle cx="${cx}" cy="${cy}" r="5.2" fill="var(--surface)" stroke="${c}" stroke-width="1.5" ${s==='plan'?'stroke-dasharray="2.5 2.5"':''}/>`;
+    else if (s === 'stalled') mark = `<circle cx="${cx}" cy="${cy}" r="5.2" fill="var(--surface)" stroke="${c}" stroke-width="2"/>`;
+    else mark = `<circle cx="${cx}" cy="${cy}" r="6" fill="${c}"/>` + (s === 'block' ? `<circle cx="${cx}" cy="${cy}" r="9" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="2"/>` : '');
+  }
+  return `<svg width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" aria-hidden="true"><path class="rail" d="${d}"/>${mark}</svg>`;
+}
+function renderProject(p){
+  renderTop(p);
+  let h = `<div class="p-head"><h1>${esc(p.title)}</h1><p>${esc(p.subtitle)}</p></div>`;
+  const jobs = D.jobs.filter(j => j.project === p.id);
+  if (!p.nodes){
+    h += `<section><div class="sec-h"><h2>${t('集群上的任务', 'Cluster jobs')}</h2><span>${EN ? `latest ${jobs.length} · this project has no experiment map yet` : `最近 ${jobs.length} 个 · 这个项目还没有实验地图，所以只有任务列表`}</span></div>
+      <div class="joblist">${jobs.map(j => jobRow(j)).join('')}</div></section>`;
+    app.innerHTML = h; return;
+  }
+  const k = count(p.nodes), n = {open:k.open, block:k.block, active:k.active+k.run+k.plan, stalled:k.stalled, dormant:k.dormant, note:k.note, all:p.nodes.length};
+  h += `<div class="filters" role="group" aria-label="${t('按状态筛选', 'Filter by status')}">${FILTERS.filter(([f]) => n[f]).map(([f, l]) =>
+      `<button class="chip" data-filter="${f}" aria-pressed="${filter===f}">${l}<b class="num">${n[f]}</b></button>`).join('')}</div>`;
+  const rows = buildRows(p);
+  h += `<div class="map">${rows.map(r => r.more
+      ? `<button class="row more" data-expand="${esc(r.parentId)}">${rail(r)}<span class="nm">${EN ? (filter === 'open' ? `Show ${r.more} closed` : `Show ${r.more} more`) : filter === 'open' ? `展开 ${r.more} 条已结束的` : `展开另外 ${r.more} 条`}</span></button>`
+      : `<button class="row d${Math.min(r.depth,1)} ${isOpen(r.n)?'':'closed'} ${selected===r.n.id?'sel':''}" data-node="${esc(r.n.id)}" title="${esc(r.n.name)}">${rail(r)}
+          <span class="nm">${esc(nm(r.n))}</span>${ver(r.n) ? `<span class="ver">${esc(ver(r.n))}</span>` : ''}
+          <span class="st ${st(r.n)}">${st(r.n) === 'note' && r.hasKids ? '' : ST[st(r.n)].label}</span><span class="dt num">${runFor(p, r.n) || day(r.n.last_activity)}</span></button>`).join('')
+      || `<div class="empty">${t('这个筛选下没有实验线', 'No line matches this filter')}</div>`}</div>
+    <div class="legend">${['block','active','stalled','dormant','plan','note','done','refuted'].map(s =>
+      `<span>${rail({depth:0, guides:[], last:true, n:{lifecycle: s==='done'?'cashed':s==='refuted'?'falsified':'open', blocks:s==='block', group:{stalled:'stalled',dormant:'stalled',plan:'planned',note:'notrace'}[s], _ran: s==='stalled'}})}${ST[s].label}</span>`).join('')}
+      <span>${t('连线表示这条线从哪条线分出来', 'A connector shows which line this one branched from')}</span></div>`;
+  app.innerHTML = h;
+}
+
+/* ---------- detail panel ---------- */
+function openPanel(p, id){
+  const n = p.nodes.find(x => x.id === id); if (!n) return;
+  selected = id; const s = st(n), chain = [];
+  for (let x = n; x.parent; ) { x = p.nodes.find(y => y.id === x.parent); if (!x) break; chain.unshift(nm(x)); }
+  const claim = (n.claim || '').replace(/`/g, '');
+  const tech = [...(n.patterns || []).map(x => [t('匹配规则', 'Match rule'), x]), [t('大纲位置', 'Outline'), `${p.source}:${n.line}`]];
+  overlay.innerHTML = `<div class="scrim" data-close></div><aside class="panel" role="dialog" aria-label="${t('实验线详情', 'Line details')}">
+    <button class="x" data-close>${t('关闭', 'Close')}</button>
+    <div class="path"><b>${esc(p.title)}</b>${chain.map(c => ' › ' + esc(c)).join('')}</div>
+    <div><h3>${esc(nm(n))}</h3>${nm(n) !== n.name ? `<div class="full">${esc(n.name)}</div>` : ''}</div>
+    <div><span class="pill ${s}">${ST[s].label}</span></div>
+    ${n.blocks ? `<div class="kv"><label>${t('为什么挡着投稿', 'Why it blocks submission')}</label><p>${esc(n.blocks)}</p></div>` : ''}
+    ${n.intent ? `<div class="kv"><label>${isOpen(n) ? t('这条线要回答什么', 'What this line answers') : t('说明与结论', 'Description and outcome')}</label><p>${esc(n.intent)}</p></div>` : ''}
+    ${n.verdict ? `<div class="kv"><label>${t('结论', 'Outcome')}</label><p>${esc(n.verdict.replace(/`/g,''))}</p></div>` : ''}
+    ${ver(n) ? `<div class="kv"><label>${t('版本', 'Versions')}</label><p>${n.versions.map(esc).join(SEP)}</p></div>` : ''}
+    ${claim ? `<div class="kv"><label>${t('对应论文里的', 'In the paper')}</label><p>${esc(claim)}</p></div>` : ''}
+    <div class="kv"><label>${t('产出与进展', 'Output and progress')}</label><p>${n.artifacts ? `${esc(n.artifacts)} ${t('个结果文件', 'result files')}` : t('还没有结果文件', 'No result files yet')}${n.last_activity ? ` · ${t('最近变动', 'last change')} ${day(n.last_activity)}` : ''}</p></div>
+    <details><summary>${t('技术细节（路径与匹配规则）', 'Technical details (paths and match rules)')}</summary><div class="tech">${tech.map(([k, v]) =>
+      `<div><span>${esc(k)}　${esc(v)}</span><button data-copy="${esc(v)}">${t('复制', 'Copy')}</button></div>`).join('')}</div></details>
+  </aside>`;
+  document.querySelectorAll('.row.sel').forEach(e => e.classList.remove('sel'));
+  document.querySelector(`.row[data-node="${CSS.escape(id)}"]`)?.classList.add('sel');
+}
+let due = false;
+function closePanel(){ if (due) return location.reload(); overlay.innerHTML = ''; selected = null; document.querySelectorAll('.row.sel').forEach(e => e.classList.remove('sel')); }
+
+/* ---------- routing & events ---------- */
+let pendingNode = null;
+let lastProj = null;
+function route(){
+  closePanel();
+  const id = location.hash.replace(/^#p-/, '');
+  if (id !== lastProj){ filter = 'open'; expanded = new Set(); lastProj = id; }
+  const p = location.hash.startsWith('#p-') && D.projects.find(x => x.id === id);
+  if (p){ renderProject(p); if (pendingNode && p.nodes){ openPanel(p, pendingNode); } } else renderHome();
+  pendingNode = null; window.scrollTo(0, 0);
+}
+const current = () => D.projects.find(x => '#p-' + x.id === location.hash);
+document.addEventListener('click', e => {
+  const t0 = window.t, t = e.target.closest('[data-go],[data-filter],[data-expand],[data-node],[data-close],[data-copy],[data-lang],[data-theme-toggle],[data-ack],[data-unack],[data-refresh]'); if (!t) return;
+  if (t.dataset.refresh !== undefined){ refreshing = true; t.classList.add('spin'); t.disabled = true;
+    return fetch('/refresh', {method: 'POST', headers: {'X-Arbor': '1'}}).catch(() => {}).then(() => location.reload()); }
+  if (t.dataset.ack !== undefined){ store.set('arbor-ack', JSON.stringify([...JSON.parse(store.get('arbor-ack') || '[]'), t.dataset.ack])); return renderHome(); }
+  if (t.dataset.unack !== undefined){ store.set('arbor-ack', '[]'); return renderHome(); }
+  if (t.dataset.lang !== undefined){ store.set('arbor-lang', EN ? 'zh' : 'en'); return location.reload(); }
+  if (t.dataset.themeToggle !== undefined){ const d = document.documentElement, v = d.dataset.theme === 'dark' ? 'light' : 'dark'; d.dataset.theme = v; return store.set('arbor-theme', v); }
+  if (t.dataset.copy !== undefined){ navigator.clipboard?.writeText(t.dataset.copy).then(() => { t.textContent = t0('已复制', 'Copied'); }).catch(() => {}); return; }
+  if (t.dataset.close !== undefined) return closePanel();
+  if (t.dataset.go !== undefined){ pendingNode = t.dataset.node || null; filter = 'open'; expanded = new Set();
+    const h = t.dataset.go ? '#' + t.dataset.go : ''; if (location.hash === h || (!h && !location.hash)) route(); else location.hash = h; return; }
+  if (t.dataset.filter){ filter = t.dataset.filter; expanded = new Set(); return renderProject(current()); }
+  if (t.dataset.expand !== undefined){ expanded.add(t.dataset.expand); return renderProject(current()); }
+  if (t.dataset.node) openPanel(current(), t.dataset.node);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
+addEventListener('hashchange', route);
+setInterval(() => { if (!overlay.innerHTML) location.reload(); else due = true; }, 60000);
+route();
+</script>
