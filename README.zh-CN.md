@@ -10,6 +10,7 @@
 
 ## News
 
+- **2026-12-22 (v1.48.0)**: 整篇改稿改为固定流程，由脚本把关：通读、改结构、逐章串行各一遍、清理过度防守和内部信息、核对参考文献、最后通读。多轮打分移到参考文件，点名才用。参考文献的全部作者、标题、年份、venue、DOI 与 Crossref 和 arXiv 记录逐项比对。符号表只要求期刊，放附录。限制可以用论文已写的部署场景来解释。标点扫描不再因 `\citep[..][..]{}`、带点的文件名或长论文中断。
 - **2026-12-22 (v1.47.0)**: 写作和作图规则吸收了 Zhuang Liu 的写作指南与作图指南。结论须给出摘要没有的内容；新增附录、版面和发布检查；加入段落长度目标；有正式发表版就不引 arXiv 版，参考文献不写页码和卷号；坐标轴刻度取整。投 ML 会议时，相关工作放在结论之前，核心结果图表写详细 caption。图示改用 Arial，一图一个核心想法，不用渐变和阴影。
 - **2026-12-22 (v1.46.2)**: `paper-self-review` 做完整审查时，人类读者读法从技巧提示改为检查清单里的一项。`ml-paper-writing` 的摘要公式最后一句改为一句话说清主要发现，数字可选。用 `writing-anti-ai` 整篇逐章改稿时，即使只改一轮，也先做一次读者读法。
 - **2026-11-26 (v1.46.0)**: 实验比较有了跑之前就定好的判定规则。`research-workspace-layout` 的实验记录模板写入了这套规则：`analysis-plan.md` 每条主张一个判定块，包含三档判定（支持、否定、存疑）、配对 bootstrap 的重采样单位、种子数和随机性来源，以及存疑之后复验可以用什么数据；`design.md` 增加公平比较块（基线调参预算、网格边缘、预算对等、测试集只用一次）；`results.md` 记录判定和「预测与实际」。新增 `scripts/prereg_check.py`：分析计划没有冻结、没填完或没提交时拒绝。`results-analysis` 增加 `references/comparison-integrity.md`，包含理由、bootstrap 示例和审查判定的六条清单。
@@ -171,7 +172,7 @@ Claude Scholar 是一个面向 Claude Code CLI 的个人配置系统，提供丰
 - **引文验证** (`citation-verification`): 多层验证（格式 → API → 信息 → 内容）→ 防止幻觉引用
 - **系统化写作**: 叙事框架 → 5 句式摘要公式 → 分节起草与反馈循环
 - **去 AI 化处理** (`writing-anti-ai`): 移除夸大象征、宣传语言、模糊归因 → 添加人性化声音和节奏 → 双语支持（中英文）
-- **整篇逐章迭代** (`writing-anti-ai-loop`): 每章每轮一个子代理 → 回退越界改动 → 核对引用、标签、公式和数字 → 用 p2g 文风分服务打分，扣掉超范围加分后的分数不涨就停
+- **整篇改稿** (`writing-anti-ai-loop`): 说「改这篇，投哪里」即可。先由全新读者通读，再改结构，逐章串行各改一遍，清理过度防守和内部信息，逐条核对参考文献，最后通读。每个阶段由脚本把关，检查不过不能进下一步，最终稿只能由脚本生成。点名时才做多轮打分
 
 **会议**: NeurIPS, ICML, ICLR, ACL, AAAI, COLM, Nature, Science, Cell, PNAS
 
@@ -322,7 +323,7 @@ claude-scholar/
 │   │
 │   ├── citation-verification/    # 多层引文验证
 │   ├── writing-anti-ai/         # 移除 AI 模式：象征主义、宣传语言
-│   ├── writing-anti-ai-loop/    # 整篇逐章改写，文风分不涨就停
+│   ├── writing-anti-ai-loop/    # 整篇改稿，六个阶段逐一把关
 │   │   └── references/
 │   │       ├── patterns-english.md    # 要移除的英文 AI 模式
 │   │       └── patterns-chinese.md     # 要移除的中文 AI 模式
@@ -407,7 +408,7 @@ claude-scholar/
 **写作与学术：**
 - `ml-paper-writing` - 顶级会议/期刊的完整论文写作指导
 - `writing-anti-ai` - 移除 AI 写作模式（双语支持）
-- `writing-anti-ai-loop` - 整篇论文逐章改写，迭代到文风分不涨
+- `writing-anti-ai-loop` - 整篇改稿，六个阶段逐一把关
 - `doc-coauthoring` - 结构化文档协作工作流
 - `latex-conference-template-organizer` - LaTeX 模板管理
 - `daily-paper-generator` - 自动化每日论文生成，用于研究追踪

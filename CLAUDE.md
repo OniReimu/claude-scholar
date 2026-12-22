@@ -131,7 +131,7 @@ Key files:
   - Conferences: NeurIPS, ICML, ICLR, ACL, AAAI, COLM
   - Journals: Nature, Science, Cell, PNAS
 - **writing-anti-ai**: Remove AI writing patterns, bilingual support (EN/CN)
-- **writing-anti-ai-loop**: Whole paper, one subagent per chapter per round, until the style score stops rising (p2g style service optional)
+- **writing-anti-ai-loop**: Revise a whole existing draft in six gated stages: reader pass, structure, one serial pass per chapter, over-defence and dev-info scan, reference check, final read. `scripts/gate.py` keeps a stage closed until its checks pass. Scored multi-round rewriting only on request
 - **paper-self-review**: Paper self-review (multi-item quality checklist, including figure and math conformance)
 - **claim-architecture-review**: Post-draft structural edit — paragraph necessity / placement / cross-section redundancy + claim spine + narrative closure (subtractive, propose-only; owns the `architecture_review` stage; runs before paper-self-review and writing-anti-ai)
 - **review-response**: Systematic rebuttal writing

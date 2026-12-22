@@ -10,6 +10,7 @@ Personal Claude Code configuration repository, optimized for academic research a
 
 ## News
 
+- **2026-12-22 (v1.48.0)**: Whole-paper revision now runs one fixed flow behind a gate script: reader pass, structure, one serial pass per chapter, scan for over-defence and internal details, reference check, final read. Scored rounds move to a reference file. References are compared with Crossref and arXiv records on every author, title, year, venue and DOI. Notation tables are for journals only and go in the appendix. A limitation may be explained through a deployment the paper already describes. The punctuation scanner no longer stops on `\citep[..][..]{}`, dotted file names or long papers.
 - **2026-12-22 (v1.47.0)**: Writing and figure guidance adapted from Zhuang Liu's writing and figure guides. The conclusion must add something the abstract does not contain; new appendix, layout and release checks; paragraph length targets; published versions cited over arXiv, without page or volume fields; round axis ticks. At ML conferences, Related Work goes before the conclusion and core results get detailed captions. Diagrams now use Arial, one core idea, and no gradients or shadows.
 - **2026-12-22 (v1.46.2)**: `paper-self-review` now runs the human reader pass as a checklist item on a full review instead of mentioning it as a tip. The abstract formula in `ml-paper-writing` closes on the main finding in one plain sentence, with a number optional. A whole-paper, chapter-by-chapter edit through `writing-anti-ai` now starts with the same reader pass, even for a single round.
 - **2026-11-26 (v1.46.0)**: Experiment comparisons get a decision rule that is fixed before the run. The `research-workspace-layout` record templates now carry it: `analysis-plan.md` has a per-claim block with three verdicts (supported, refuted, inconclusive), the resampling unit for the paired bootstrap, the seed count and where its randomness enters, and what a re-test after an inconclusive verdict may use; `design.md` has a fair-comparison block (baseline tuning budget, grid edges, budget parity, one use of the test set); `results.md` records the verdict against the prediction. The new `scripts/prereg_check.py` refuses a record whose plan is not frozen, filled in and committed. `results-analysis` gains `references/comparison-integrity.md` with the reasoning, a bootstrap example and a six-point checklist for reviewing a verdict.
@@ -177,7 +178,7 @@ Systematic paper writing from template to final draft:
 - **Citation Verification** (`citation-verification`): Multi-layer validation (Format → API → Information → Content) → prevents hallucinations
 - **Systematic Writing**: Narrative framing → 5-sentence abstract formula → section-by-section drafting with feedback cycles
 - **Anti-AI Processing** (`writing-anti-ai`): Remove inflated symbolism, promotional language, vague attributions → add human voice and rhythm → bilingual support (EN/CN)
-- **Whole-paper rewrite loop** (`writing-anti-ai-loop`): one subagent per chapter per round → revert over-reaching edits → check citations, labels, formulas and numbers → score with a p2g style service and stop when the score within the human range stops rising
+- **Whole-paper revision** (`writing-anti-ai-loop`): say "revise this paper, target venue X". A fresh reader goes first, then structure, one serial pass per chapter, a scan for over-defensive text and internal details, a reference check against the source records, and a final read. A gate script keeps each stage closed until its checks pass, and only the gate produces the final copy. Scored multi-round rewriting on request
 
 **Venues**: NeurIPS, ICML, ICLR, ACL, AAAI, COLM, Nature, Science, Cell, PNAS
 
@@ -347,7 +348,7 @@ claude-scholar/
 │   │
 │   ├── citation-verification/    # Multi-layer citation validation
 │   ├── writing-anti-ai/         # Remove AI patterns: symbolism, promotional language
-│   ├── writing-anti-ai-loop/    # Whole paper, chapter by chapter, until the style score stops rising
+│   ├── writing-anti-ai-loop/    # Revise a whole draft in six gated stages
 │   │   └── references/
 │   │       ├── patterns-english.md    # English AI patterns to remove
 │   │       └── patterns-chinese.md     # Chinese AI patterns to remove
@@ -436,7 +437,7 @@ claude-scholar/
 **Writing & Academic:**
 - `ml-paper-writing` - Full paper writing guidance for top conferences/journals
 - `writing-anti-ai` - Remove AI writing patterns (bilingual support)
-- `writing-anti-ai-loop` - Rewrite a whole paper chapter by chapter until the style score stops rising
+- `writing-anti-ai-loop` - Revise a whole existing draft in six gated stages
 - `doc-coauthoring` - Structured document collaboration workflow
 - `latex-conference-template-organizer` - LaTeX template management
 - `daily-paper-generator` - Automated daily paper generation for research tracking

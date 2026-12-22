@@ -1,7 +1,7 @@
 ---
 name: writing-anti-ai
 description: This skill should be used when the user asks to "remove AI writing patterns", "humanize this text", "make this sound more natural", "remove AI-generated traces", "fix robotic writing", "polish this paragraph/section", or needs sentence-level cleanup of AI patterns in prose. Supports both English and Chinese. Based on Wikipedia's "Signs of AI writing" guide plus the local policy PROSE rules — detects and fixes inflated symbolism, promotional language, intensifiers, em-dash abuse, superficial -ing analyses, vague attributions, AI vocabulary, negative parallelisms, copula dodges, rhetorical self-answers, hyphenated compound modifiers coined once and never reused, causal connectives defaulting to ", so" instead of therefore/hence/thus/consequently, and excessive conjunctive phrases. Six explaining-register principles (policy PROSE.EXPLAINING_REGISTER) run first; they cannot exempt body colons or semicolons from the author’s hard bans. Academic cleanup preserves technical density and the author voice (policy/style-guide.md) — no casual "humanizer" tone. Also handles questions about statistical AI detectors (Pangram, GPTZero, Turnitin AI, "会不会被检测出来") — the skill separates reader-facing tells from detector-facing generation dynamics and never promises detector evasion. This is a LINE edit; one paragraph or section needs no whole-paper review first. If paragraph necessity, placement or cross-section redundancy is in question, use targeted claim-architecture-review before polishing the affected text; for drafting new content use ml-paper-writing.
-version: 1.8.2
+version: 1.8.3
 author: gaoruizhang
 license: MIT
 tags: [Writing, AI, Anti-AI, Humanizer]
@@ -19,7 +19,7 @@ Remove AI-generated writing patterns from text to make it sound natural and huma
 
 > **先执行六原则，但正文冒号和分号硬禁令不能被六原则、锁或保真豁免；逐字锁冲突时保留命题并报告冲突。**优先级与合规改写要求执行 `policy/rules/prose-midsentence-colon.md` 和 `policy/rules/prose-semicolon-restriction.md` 的「Requirement／适用范围与优先级」。以下目标与六原则是供改写者就地阅读的摘要；权威定义及其余规则的冲突处理以 `policy/rules/prose-explaining-register.md`「Requirement」为准，不一致时按规则卡；实测见该卡「Rationale」。
 
-目标是在保留技术命题和必要披露的前提下，让目标读者准确、顺畅地理解已有内容。六原则用于发现和修复具体表达障碍，不按主语、语态、从句、情态词或连接词的数量判定质量。每个拟修改项应说明原文位置、具体理解障碍、稿内依据和解决标准；按章节职责与必要上下文判断，依据缺失或解释不唯一时报告。整章重写按 `writing-anti-ai-loop`「结构化总结」核内容，不逐项说明。验收看表达清楚、关系连贯、信息适量、用语准确自然；保真和作者偏好合规单独核查。
+目标是在保留技术命题和必要披露的前提下，让目标读者准确、顺畅地理解已有内容。六原则用于发现和修复具体表达障碍，不按主语、语态、从句、情态词或连接词的数量判定质量。每个拟修改项应说明原文位置、具体理解障碍、稿内依据和解决标准；按章节职责与必要上下文判断，依据缺失或解释不唯一时报告。整章重写按 `skills/writing-anti-ai-loop/references/multi-round.md`「结构化总结」核内容，不逐项说明。验收看表达清楚、关系连贯、信息适量、用语准确自然；保真和作者偏好合规单独核查。
 
 正文要写成作者在向读者解释，不要写成一串结论摘要：
 
@@ -42,9 +42,9 @@ Remove AI-generated writing patterns from text to make it sound natural and huma
 
 ⚠️ **反例：事实还在，比较关系却被拆没。** 示意场景：原句用 `whereas` 对照两种验证方法各自接受和拒绝的数量。改稿拆成两句，只保留两组数字，删掉 `whereas`，让读者自己补比较关系。拆句可以，比较须保留，可沿用 `whereas` 或明确接回对照。
 
-章节粒度及减少重复前的逐项落点核查，执行 `skills/writing-anti-ai-loop/SKILL.md`「准备」第 2 项「章节功能与粒度」及其后紧接的「减少重复细节前」要求（E12）。
+章节粒度及减少重复前的逐项落点核查，执行 `skills/writing-anti-ai-loop/references/multi-round.md`「准备」第 2 项「章节功能与粒度」及其后紧接的「减少重复细节前」要求（E12）。
 
-E8 的整篇重复实验没有继续提高，不能推广到所有稿件。整篇论文要多轮，执行 `skills/writing-anti-ai-loop/SKILL.md`「准备」「每一轮」的逐章编排与检查（E9、E12）。**本 skill 不提供、也不使用任何词频表。**按统计词频去改写，就是对检测器做 reward hacking。
+E8 的整篇重复实验没有继续提高，不能推广到所有稿件。整篇论文要多轮，执行 `skills/writing-anti-ai-loop/references/multi-round.md`「准备」「每一轮」的逐章编排与检查（E9、E12）。**本 skill 不提供、也不使用任何词频表。**按统计词频去改写，就是对检测器做 reward hacking。
 
 ## Policy Rules
 
@@ -266,7 +266,7 @@ When editing paper text, preserve math-style constraints instead of "humanizing"
 - **句首连接词密度**：`Moreover,` / `Furthermore,` / `Additionally,` / `In addition,` 全文合计 ≤4。超出说明逻辑靠连接词粘贴而非论证顺序承载；修法是重排句序，不是换个同义连接词。本条只管这四个加法词。
 
 **论断和支撑的搭法** <!-- policy:PAPER.ARGUMENT_STRUCTURE -->
-改整节或整篇的论证结构时，先提取结构化总结、按人类读者读法建读者台账，再整体重写，做法见 `writing-anti-ai-loop`「准备」。只润色单段时，本 skill 只做规则卡里属于句子和段内的部分：支撑排在论断之前且不属于卡内例外时，段内调序；读者要靠推断才能看出支撑关系，而这个关系在稿内已明确或可直接推出时，保留或补上连接词，不确定是否成立就报告。缺的设计理由和文献支撑不在这里补，跨段搬动、加层问题也不在这里判，转 `claim-architecture-review` 的 P1：`spine.md` 已在就只跑当前这一节，不在就先跑 P0，结果看 `relocation-map.md` 的 Support moves 和 Author input needed。清理连接词后复核一次：读者是否还看得出谁在支撑谁。
+改整节或整篇的论证结构时，先提取结构化总结、按人类读者读法建读者台账，再整体重写，做法见 `skills/writing-anti-ai-loop/references/multi-round.md`「准备」。只润色单段时，本 skill 只做规则卡里属于句子和段内的部分：支撑排在论断之前且不属于卡内例外时，段内调序；读者要靠推断才能看出支撑关系，而这个关系在稿内已明确或可直接推出时，保留或补上连接词，不确定是否成立就报告。缺的设计理由和文献支撑不在这里补，跨段搬动、加层问题也不在这里判，转 `claim-architecture-review` 的 P1：`spine.md` 已在就只跑当前这一节，不在就先跑 P0，结果看 `relocation-map.md` 的 Support moves 和 Author input needed。清理连接词后复核一次：读者是否还看得出谁在支撑谁。
 
 **术语先用后定义：本 skill 只发现、转诊** <!-- policy:PAPER.DEFINE_BEFORE_USE -->
 逐段问：这段用到的本文术语（造词、方法或组件名、RQ 或 claim 标签、威胁模型角色、被收窄含义的常用词、正文里的符号），读者读到这里时知不知道它是什么。本段或前文有定义算知道；首次使用在 Introduction、且此处有一句 gloss 也算。看不到定义的，记下术语、位置和本段怎么用它，转 `claim-architecture-review` P1 的「Define before use」，只送这几个术语。本 skill 不在这里修：Introduction 之后补一句 gloss 不算修好，提前定义或改写早期使用都是跨节的事。
@@ -586,9 +586,9 @@ For comprehensive pattern lists, see:
 
 > **Order inside this skill — six principles first.** 执行 `skills/writing-anti-ai/SKILL.md`「⚠️ 最高优先级：解释式语域六原则／执行顺序」的全部四步。
 
-> **Check structure within the requested scope.** 单段或单节改写不必先跑整篇 `claim-architecture-review` 或 `paper-self-review`。仅发现段落必要性、位置、跨节重复、论证主线问题，支撑放得太远、设计理由缺失，或术语先用后定义时，先定点调用 `claim-architecture-review`，解决该问题再润色相关文字；只有任务包含投稿质量检查时，才另按 `paper-self-review` 的 checklist 执行。整篇循环按 loop「准备／派发前确认结构」处理，不把完整结构审查设为每次线编的前提。
+> **Check structure within the requested scope.** 单段或单节改写不必先跑整篇 `claim-architecture-review` 或 `paper-self-review`。仅发现段落必要性、位置、跨节重复、论证主线问题，支撑放得太远、设计理由缺失，或术语先用后定义时，先定点调用 `claim-architecture-review`，解决该问题再润色相关文字；只有任务包含投稿质量检查时，才另按 `paper-self-review` 的 checklist 执行。整篇改稿走 `writing-anti-ai-loop`，结构在它的第 2 阶段先处理，不把完整结构审查设为每次线编的前提。
 
-> **整篇逐章改稿先做一次读者读法。** 任务覆盖整篇论文时（包括一章一章分开派发），即使只改一轮、不动论证结构，也先按 `skills/writing-anti-ai-loop/SKILL.md`「准备／读者台账」派一个全新子代理从头读一遍，稿子没变过就复用已有台账。章内能解决的问题交给对应章的改写者，要跨章解决的按上一条转诊，稿内答不了的列给作者。单段或单节不要求。
+> **整篇逐章改稿先做一次读者读法。** 任务覆盖整篇论文时（包括一章一章分开派发），即使只改一轮、不动论证结构，也先按 `skills/writing-anti-ai-loop/SKILL.md`「1. 先当读者」派一个全新子代理从头读一遍，稿子没变过就复用已有台账。章内能解决的问题交给对应章的改写者，要跨章解决的按上一条转诊，稿内答不了的列给作者。单段或单节不要求。
 
 > **📄 转诊说明（定点调用本 skill 时读这条）**
 > 逐节定点跑本 skill 是**合法用法**，不是流水线的错误入口。但本 skill 判不了跨节的事，遇到上述转诊点时，
@@ -633,7 +633,7 @@ For comprehensive pattern lists, see:
 
 ## Expression Acceptance（表达验收）
 
-表达验收是独立诊断。历史文风偏好另用 p2g 带范围护栏的词率与措辞分，不代表 AI 使用率或写作质量；多轮的停手、选稿及集中度检查见 `writing-anti-ai-loop`。两种分数不能互相替代。
+表达验收是独立诊断。历史文风偏好另用 p2g 带范围护栏的词率与措辞分，不代表 AI 使用率或写作质量；多轮的停手、选稿及集中度检查见 `skills/writing-anti-ai-loop/references/multi-round.md`。两种分数不能互相替代。
 
 按 `PROSE.EXPLAINING_REGISTER` 的四维度及五步共同操作验收。若需数值，报告表达验收通过率，固定评估单元并注明已完成数、覆盖率、重大问题及待核项。标点等作者偏好单独报告；改写保真单独验收。没有完整证据记录就不报分，不以“像真人”或词率替代质量，不沿用旧 80 分门槛。例句的适用前提与保留／待核对照见六原则卡 Examples。
 

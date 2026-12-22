@@ -1,7 +1,7 @@
 ---
 name: ml-paper-writing
 description: Write publication-ready ML/AI/security papers for NeurIPS, ICML, ICLR, ACL, AAAI, COLM (policy profiles also cover CCS/S&P and Nature-family journals). Use for drafting or revising abstracts, introductions, contribution lists, related work, background, method/system-model prose, threat models, RQ framing, experiment narratives, discussion, limitations, conclusions, claim calibration, venue-aware section structure, LaTeX templates, and camera-ready preparation; also for literature reviews and finding related work (routes to knows-literature backend). Do not use for figure/table rendering (paper-figure-generator / scientific-figure-making / results-analysis publication-tables reference), paragraph-level structural audit (claim-architecture-review), AI-pattern-only cleanup (writing-anti-ai), or rebuttal drafting (review-response).
-version: 1.1.0
+version: 1.2.0
 author: Orchestra Research
 license: MIT
 tags: [Academic Writing, NeurIPS, ICML, ICLR, ACL, AAAI, COLM, LaTeX, Paper Writing, Citations, Research]
@@ -625,9 +625,9 @@ When drafting from the skeleton, write one section at a time, in the paper's rea
 - **Keep resident** the skeleton, the reader ledger from Step 1b and every section already written. Each new section reads what came before, so terms, definitions before use and cross-section references line up, and nothing is explained twice.
 - **Content comes only from the skeleton.** Add no fact, reason, citation, number or example the skeleton does not hold; what it lacks goes back to the author.
 - **Not the whole paper in one generation.** In one long output the later sections thin into boilerplate, and nothing can be checked midway.
-- **Not parallel subagents, one per section.** They cannot see each other's sections, so terms drift, definitions come after their first use and content repeats. The whole-chapter rewrite in `writing-anti-ai-loop` runs chapters in parallel only because a structured summary and the spine hold the paper together first.
+- **Not parallel subagents, one per section.** They cannot see each other's sections, so terms drift, definitions come after their first use and content repeats. The multi-round rewrite in `writing-anti-ai-loop/references/multi-round.md` runs chapters in parallel only because a structured summary and the spine hold the paper together first.
 - **Pause** after a section only when the author asked to see each one; otherwise draft through and deliver the full draft (see Core Philosophy).
-- **When the context grows long**, compress the sections already written into structured summaries in the form `writing-anti-ai-loop` uses (「准备／结构化总结」), keeping terms, definitions, `\label` and `\cite` keys exact, and keep drafting from those summaries.
+- **When the context grows long**, compress the sections already written into structured summaries in the form `writing-anti-ai-loop/references/multi-round.md` uses (「准备／结构化总结」), keeping terms, definitions, `\label` and `\cite` keys exact, and keep drafting from those summaries.
 - **After the last section**, check the abstract against what the paper actually pays, then run the reader pass on the full draft (Step 11, Step B).
 
 **Step 2: Draft Figure 1**
@@ -712,7 +712,9 @@ Adapted from Sebastian Farquhar (DeepMind), whose fifth sentence asks for the mo
 **Step 4: Write Introduction (→ §1, 1-1.5 pages max)**
 
 Must include:
-- 2-4 bullet contribution list (max 1-2 lines each in two-column format)
+- Bold unindented run-in labels for the paragraphs' roles (`\noindent\textbf{Research gaps.}`, `Challenges`, `Our approach`, `Contributions`), no subsections. Journals add a closing `Paper Organization` paragraph
+- 2-4 bullet contribution list (max 1-2 lines each in two-column format), every bullet starting with "We"
+- One paragraph of main results right after the list, with the numbers the experiments report
 - Each contribution answers a gap or challenge the introduction states: it supplies what the gap says is missing or overcomes what the challenge says is hard; a shared topic is not enough
 - Clear problem statement
 - Brief approach overview
@@ -759,41 +761,29 @@ This section combines foundational knowledge and positioning against existing wo
 
 This section formally defines **what you are solving** and **under what assumptions**.
 
-**MANDATORY: Notation Table.** This section MUST open with a notation table (`Table~\ref{tab:notation}`) that defines all symbols used throughout the paper. This table is the single source of truth — all subsequent sections (Methods, Experiments, Discussion) must use notation consistent with this table. <!-- policy:LATEX.NOTATION_CONSISTENCY -->
+**Notation table: journals only, in the appendix.** A journal paper carries a notation table (`\label{tab:notation}`) in the appendix and points to it once from this section. A conference paper does not need one. Either way, define each symbol in the text before its first use and keep its meaning fixed; where the table exists, every section matches it. <!-- policy:LATEX.NOTATION_CONSISTENCY -->
 
 Best practices for the notation table:
-- Use `threeparttable` + `\resizebox{\linewidth}{!}` for clean formatting
-- Two columns: `Symbol | Meaning`
-- Group by logical section using `\midrule` separators and optional `\cellcolor` for visual grouping (e.g., main text symbols vs. complexity analysis symbols)
-- Add `\begin{tablenotes}` to explain grouping logic
-- Place at `[t]` position for top-of-page placement
+- Single-column `booktabs` table, two columns, `\footnotesize`, with a `p{}` column for the definitions
+- Build it after the symbols have settled, from the symbols the paper really uses
+- Group related symbols with `\midrule`; a pale `\cellcolor` per group is optional
 
 ```latex
-\begin{table}[t]
-\caption{Notations}
+\begin{table}[!htbp]
+\caption{List of notation}
 \label{tab:notation}
 \centering
-\vspace{5pt}
-\begin{threeparttable}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{cl}
+\footnotesize
+\begin{tabular}{@{}lp{0.72\linewidth}@{}}
 \toprule
-\textbf{Symbol} & \multicolumn{1}{c}{\textbf{Meaning}} \\
+\textbf{Notation} & \textbf{Definition} \\
 \midrule
-\cellcolor{pink!25} $x$ & Input data point. \\
-\cellcolor{pink!25} $\theta$ & Model parameters. \\
-% ... main text symbols ...
+$x$ & Input data point \\
+$\theta$ & Model parameters \\
 \midrule
-\cellcolor{yellow!10} $\mathcal{O}(\cdot)$ & Asymptotic complexity. \\
-% ... analysis-only symbols ...
+$\mathcal{O}(\cdot)$ & Asymptotic complexity \\
 \bottomrule
-\end{tabular}%
-}
-\begin{tablenotes}
-\scriptsize
-\item Upper part: notations in the main text; lower part: complexity analysis.
-\end{tablenotes}
-\end{threeparttable}
+\end{tabular}
 \end{table}
 ```
 
@@ -806,7 +796,7 @@ Best practices for the notation table:
 - **Assumptions**: Explicit list (e.g., "honest-but-curious server", "IID data distribution")
 
 **Guidelines:**
-- All notation in subsequent sections MUST match `Table~\ref{tab:notation}` — never introduce a symbol without defining it in the notation table first
+- Never use a symbol before the text defines it; where a notation table exists, every section matches it
 - The notation table is a lookup, not an explanation: at a symbol's first use in the text, still say where it comes from and what it does there <!-- policy:PROSE.EQUATION_EXPLANATION -->
 - Use `\begin{equation}...\end{equation}` for display equations; do not use raw `$$...$$` or `\[...\]` <!-- policy:LATEX.EQ.DISPLAY_STYLE -->
 - Inline equations can use `$...$`
@@ -820,7 +810,7 @@ Best practices for the notation table:
 > This figure is usually Figure 2 (after Figure 1). If one figure is insufficient, add Figure 3+ for mechanism/protocol details (e.g., synchronization/recovery flow, chained verification steps), and still keep them in the conceptual diagram track (AutoFigure-Edit). Do NOT proceed to Step 7 without producing the required conceptual figure(s).
 >
 > **MANDATORY OUTPUT for Step 6:**
-> - [ ] Notation table (`Table~\ref{tab:notation}`) with all symbols used in the paper
+> - [ ] Journals: notation table (`\label{tab:notation}`) in the appendix, cited once here
 > - [ ] LaTeX text for §3 (problem definition + architecture + threat model as applicable)
 > - [ ] Architecture/workflow conceptual figure file(s) (via `paper-figure-generator`, SVG→PDF)
 > - [ ] `\label{fig:system-model}` reference in the LaTeX text
@@ -1152,7 +1142,7 @@ Fig.~\ref{fig:convergence} shows ... [analysis] ...
 
 Opens with 1-2 paragraphs introducing what aspects need deeper analysis and why, then uses `\subsubsection` for each topic.
 
-**Mathematical rigor requirement:** Discussion and Analysis must provide **reliable, theoretically grounded analysis** wherever possible. Do not make vague claims — back them up with mathematical expressions, formal arguments, or references to established theory. All notation MUST match the notation table (`Table~\ref{tab:notation}`).
+**Mathematical rigor requirement:** Discussion and Analysis must provide **reliable, theoretically grounded analysis** wherever possible. Do not make vague claims — back them up with mathematical expressions, formal arguments, or references to established theory. Keep every symbol as first defined, and matching the notation table where the paper has one.
 
 ```latex
 \subsection{Discussion and Analysis}
@@ -1166,7 +1156,7 @@ Opens with 1-2 paragraphs introducing what aspects need deeper analysis and why,
 
 \subsubsection{Complexity Analysis}
 % MUST provide Big-O complexity bounds for time and space.
-% Use notation from Table~\ref{tab:notation}.
+% Reuse the symbols already defined.
 % Example:
 % "The per-query cost is $\mathcal{O}(|\mathcal{P}| \cdot C_{\max}^2 \cdot T)$
 %  where $|\mathcal{P}|$ is the number of eligible edges,
@@ -1191,7 +1181,7 @@ assertion instead of the paper's evidence.
 - Provide Big-O bounds for both **time** and **space** complexity
 - Break down by algorithm phase if multi-stage (e.g., "Stage 1: $\mathcal{O}(n \log n)$, Stage 2: $\mathcal{O}(n^2 d)$")
 - Compare against baseline methods' complexity in a mini table or inline comparison
-- Use exact variable names from `Table~\ref{tab:notation}` — never introduce ad-hoc symbols
+- Reuse the symbols the text already defines — never introduce ad-hoc symbols
 - If full analysis is lengthy, provide summary bounds in main text and defer proofs to Appendix with `\ref`
 
 **Limitations are the boundaries of the findings, not of the effort** <!-- policy:PAPER.LIMITATION_NECESSITY -->: an item that names no result it bounds ("due to limited compute we could not…", "one might argue…; however…") is either rewritten as the boundary it hides or cut. A bullet that states a fact about the paper's own design, data or checks is not such an item: it is completed, never cut. Each item that stays, including a pre-empted reviewer concern answered with the paper's own evidence, states three things: why a reader would raise it (the result or design choice it concerns), the fact or check that bears on it, and what it changes about reading that result. A bullet that only lists what the authors did is unfinished. There is no minimum count, and no genuine boundary is dropped.

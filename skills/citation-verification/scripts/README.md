@@ -2,7 +2,7 @@
 
 ## 状态说明
 
-**这些脚本是参考实现，不是主要工作流的一部分。**
+**`bib_records.py` 是主要工作流的一部分：**批量读取 Crossref 和 arXiv 的原始记录，写成 `references.json`，供逐项比对。其余脚本是参考实现，不在主要工作流里。
 
 本目录中的Python脚本提供了基于API的引用验证实现，但**实际的引用验证工作流使用WebSearch和Google Scholar**，而不是这些脚本。
 

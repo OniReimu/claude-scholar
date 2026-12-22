@@ -24,6 +24,24 @@ class GuardrailsTest(unittest.TestCase):
         self.tex.write_text('\\begin{abstract}\n' + body + '\n\\end{abstract}\n' + ending, encoding='utf-8')
         return self.tex
 
+    def test_two_optional_citation_arguments(self):
+        report = self.scan(r'As shown \citep[see][p. 3]{doe2020}, it holds; it is fast.')
+        self.assertEqual(len(self.hits(report, 'semicolon')), 1)
+
+    def test_many_commands_do_not_shift_section_offsets(self):
+        body = '\\section{One}' + r'\textbf{word} \emph{word} ' * 200 + '\\section{Two}Short.' + '\\section{Three}Short.'
+        self.assertEqual(self.scan(body)['errors'], [])
+
+    def test_dotted_input_name_and_input_inside_a_macro(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / '1.Intro.tex').write_text('It holds; it is fast.')
+            (root / 'main.tex').write_text('\\newcommand{\\fig}[1]{\\input{figs/#1}}\\begin{document}\\begin{abstract}A record.'
+                                           '\\end{abstract}\\section{Intro}\\input{1.Intro}\\end{document}')
+            report = g.scan(root / 'main.tex')
+        self.assertEqual(len(self.hits(report, 'semicolon')), 1)
+        self.assertEqual(report['uncovered_inputs'], ['figs/#1'])
+
     def scan(self, body: str) -> dict:
         return g.scan(self.paper(body))
 

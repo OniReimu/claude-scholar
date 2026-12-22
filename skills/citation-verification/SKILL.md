@@ -2,7 +2,7 @@
 name: citation-verification
 description: This skill provides reference guidance for citation verification in academic writing. Use when the user asks to "verify citations/references", "check whether these papers are real", "audit the .bib file", "check the claims match the cited sources", "find fake/hallucinated citations", or mentions retraction checks, BibTeX key hygiene, or per-claim support verification (CITE.CLAIM_SUPPORT_REQUIRED with verbatim spans + locators). Covers the multi-layer pipeline (format → API existence → metadata match → claim-level content support). Do not use for literature discovery or related-work drafting (knows-literature / ml-paper-writing) — this skill verifies citations that already exist in the draft.
 tags: [Research, Academic, Citation, Reference]
-version: 0.1.1
+version: 0.2.0
 ---
 
 # Citation Verification Reference Guide
@@ -69,10 +69,14 @@ This skill provides verification principles based on WebSearch and Google Schola
 ### 3. Information Matching Verification
 
 **Information that must match**:
-- Title (minor differences allowed, e.g., capitalization)
-- Authors (at least the first author must match)
-- Year (±1 year difference allowed, considering preprints)
-- Publication venue (conference/journal name)
+- Title (only capitalization and LaTeX markup may differ)
+- Authors: every name, in the same order. No `and others` in the `.bib`
+- Year and venue of the version you cite. A preprint cited as a published paper, or the reverse, is an error to fix
+- DOI, URL and link: open each one and confirm it leads to this work
+
+Compare against the page of the work itself (publisher, proceedings, arXiv), never against memory or a search snippet. A field you cannot confirm is marked unverified and reported to the author; it is never guessed.
+
+**Whole bibliography**: `python3 scripts/bib_records.py MAIN.tex references.json` reads the source records for entries with a DOI, an arXiv id or a title Crossref knows, and lists the rest to do by hand. In a whole-paper revision, `writing-anti-ai-loop/scripts/gate.py check OUT 5` compares them with the `.bib` field by field.
 
 ### 4. Claim Support Verification <!-- policy:CITE.CLAIM_SUPPORT_REQUIRED -->
 

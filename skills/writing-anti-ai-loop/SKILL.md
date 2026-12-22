@@ -1,183 +1,102 @@
 ---
 name: writing-anti-ai-loop
-description: Use when the user wants a whole LaTeX manuscript revised chapter by chapter across bounded rounds. By default stops without concrete revision tasks and uses bounded pre-ChatGPT style only for contextual ties. An explicitly requested target-score mode adds whole-manuscript habit rewrites, mandatory blind reading and a cost report under strict safeguards. Works on a copy. For one paragraph or section use writing-anti-ai directly.
-version: 1.3.1
+description: Use when the user wants a whole existing LaTeX manuscript revised, such as a student's draft - "revise this paper, target venue X", "改这篇，投哪里", "go through it chapter by chapter". Runs one fixed flow on a copy - fresh reader, structure, one serial pass per chapter, over-defence and dev-info scan, reference check, final read - with a gate script that keeps a stage closed until its checks pass. Several scored rounds or a target style score only when the user names them. For one paragraph or section use writing-anti-ai directly.
+version: 2.0.0
 author: OniReimu
 license: MIT
 tags: [Writing, AI, Anti-AI, LaTeX, Subagents]
 ---
 
-# Writing Anti-AI Loop
+# Whole-Paper Revision
 
-整篇论文逐章改写，在有限轮次内改善表达并兼顾历史学术文风偏好。改写规则执行 `skills/writing-anti-ai/SKILL.md`「⚠️ 最高优先级：解释式语域六原则」「Core Rules (快速检查清单)」及其引用的规则卡；标点硬禁令及优先级见 `policy/rules/prose-midsentence-colon.md`、`policy/rules/prose-semicolon-restriction.md`「Requirement」。本 skill 只负责编排：分章、派子代理、每轮审改动、核保真、核规则、打分、决定停不停。
+已有初稿的整篇修改。作者只需说「改这篇，投哪里」，下面的流程和要求都是默认值，不再逐条问。`$CS` 是 claude-scholar 根目录（本目录的上两级），`gate` 指 `python3 $CS/skills/writing-anti-ai-loop/scripts/gate.py`。
 
-claude-scholar 根目录是本 skill 目录的上两级，下文记作 `$CS`。
+作者点名多轮、打分或目标分时，改读 [references/multi-round.md](references/multi-round.md)，不走本页流程。
 
-## 模式选择
-
-默认执行下文原有流程。只有作者**显式开启目标分模式**时，先读 [目标分模式与代价报告](references/target-mode.md)，记录目标文风分和作者批准的全文页数／篇幅硬上限。不能从低分或作者说「改善文风」推定开启。
-
-目标分模式的 T1–T6 是本次作者授权的局部覆盖：覆盖默认的任务范围、续轮／选稿条件、可选盲读及无评分／无编译时的降级路径；与 `PROSE.EXPLAINING_REGISTER` 的具体冲突见该文件的覆盖表。保真、规则、锁来源、稿内依据和原稿保护不变。模式结束必须把代价报告与分数并列交给作者，包括失败、提前停止及回退；不能只链接日志或只报涨分。
-
-## 共同目标与前提
-
-共同目标与拟修改项的诊断要求执行 `skills/writing-anti-ai/SKILL.md`「⚠️ 最高优先级：解释式语域六原则」开头的目标段落。
-
-验收维度为表达清楚、关系连贯、信息适量、用语准确自然；保真与作者偏好合规单独核查。六原则及共同操作管怎么改，四维度管效果，执行过规则不等于合格。
-
-- 表达评估可以由带上下文的阅读完成，不依赖打分服务。需数值时执行 `policy/rules/prose-explaining-register.md`「Rationale／表达验收通过率」的计算、固定单元、证据与报告要求。
-- 文风分使用 p2g 的公式（133 个虚词词率 + 8 个论文特征 + 措辞），启用 `within_range=True`，只统计正文 prose/item，不计附录和参考文献后的 checklist（`pre-chatgpt-bounded-3`）；衡量与 ChatGPT 前参照语料在词率、句法特征和措辞习惯上的接近程度，不是 AI 使用率或写作质量。p2g 综合分由文本（文风、连贯性、表达）和论证（立论、论证方式、衔接）两大类各半合成；本循环只取文风，不能拿文风冒充总分，也不能为评分重跑立论或论证。
-- `P2G_STYLE_URL` 可选。`scripts/score.py` 请求确定性的文风分，不请求 LLM；已有表达评估可另传 `--evaluation <json>`，结果只放在 `expression`，不替代 `style`。无服务或正文不足则文风不可用（退出码 3），仍按具体问题决定是否继续，不强制跑两轮。客户端要求上述 metric ID 和明确的 `era_similarity_bounded` 字段，拒绝旧版或未标明口径的响应；保留服务返回的正文词数 `body_words` 和附录切点 `appendix`。旧基线须用新口径重算后再比较。
-- 服务请求会上传稿件。仅在作者已授权该服务处理稿件时调用；本机评读无需这一步。不得因配置了 URL 就自动获得上传授权。
-- 有 `latexmk` 时每轮编译一次；没有则注明版面未验收。
-
-## 准备
-
-1. **只在副本上改。**在论文目录旁边建 `<论文名>-anti-ai/`，里面放：
-   - `orig/`：原稿的完整拷贝，之后不再动；
-   - `work/`：当前版本，子代理只改这里；
-   - `r1/`、`r2/`……：每轮结束时 `work/` 的快照；
-   - `LOG.md`：每轮的分数、保真结果、回退了哪些改动。
-
-   拷贝时只排除编译产物（`.aux` `.log` `.bbl` 和编出来的论文 PDF），图片要留着，包括 `.pdf` 格式的图，否则编译不过。下文的 `main.tex` 指论文的主文件，不叫这个名字时换成实际的文件名（例如 `main_sp.tex`）。
-2. **分章**：`python3 scripts/split.py split <out>/work/main.tex <out>/chapters`。它把 `main.tex` 切成连续的几段：导言区、摘要、每个 `\section` 一段、参考文献起的尾部。`parts.json` 里标 `edit` 的才交给子代理。
-   - 多文件论文：`main.tex` 里通常只剩摘要可改，各章就是 `\input` / `\include` 的那些文件，子代理直接改 `work/` 里的章节文件。
-   - 单文件论文：每个 `\section` 一段，子代理改 `chapters/` 里的段落文件。
-   - 每轮子代理改完，先 `python3 scripts/split.py join <out>/chapters <out>/work/main.tex` 拼回去，再做后面的检查。拼回的文件保持原稿的版式。
-   - 附录照常算改写章节，但不计入文风分。不到 150 词的节可以和相邻的节合给同一个子代理。
-   - **派发前确认结构**：主代理先确认论证主线和跨节重复。段落必要性、位置、跨节分配、重复和支撑放得太远，调用 `claim-architecture-review` 判定，把保留、搬移或去重的落点记进后面的结构化总结；已有 `spine.md` 就复用。
-   - **读者台账**：派一个全新子代理按 `$CS/skills/claim-architecture-review/references/human-reader.md` 当人类审稿人，按顺序读整篇原稿，写 `<out>/summary/reader-ledger.md`：读者从摘要立下哪些期待，各在哪里兑现，哪些晚兑现、未兑现，哪些内容不回应任何期待，核心定义是否太晚，读者预判的关键条件有没有回应。上一条已跑 `claim-architecture-review` 的就复用它的台账，骨架阶段有台账也复用。要跨章才能解决的（例如核心定义得从后面的章提到前面），主代理和上一条的搬移一起定落点，记进对应章的结构化总结；章内顺序留给改写者按台账排。稿内答不了的期待列给作者，不编内容。
-   - **结构化总结**：整章重写前先防论据丢失和理解偏差。每章一个全新子代理读该章和 `spine.md`，写 `<out>/summary/<章名>.md`，按论断组织，不沿用原文的句序和分段，用笔记短语，不抄原句。逐项列出：本章读者任务；小节标题（原样）；每条论断及其强度、条件和范围；支撑它的数据、结果、稿内写明的理由和引用（`\cite` 键原样）；定义和术语（注明本章是定义它还是只使用它）；数字及其分母和限定；回指的节、表、图（`\label`、`\ref` 原样）；要原样保留的块（figure / table 环境、caption、公式、代码、自定义宏调用，逐字抄入）。只记稿内写明的内容，不编理由；原意不清的标出来。主代理对照原文核对：有遗漏或理解偏差就让该子代理改。
-     **和原始骨架交叉验证**：稿子由作者的骨架 markdown 写成时（作者指明；目录里疑似的先和作者确认，确认不了按没有处理），提取的子代理不读骨架，总结核过后，主代理把它和骨架逐项比对，差异写进 `<out>/summary/skeleton-diff.md`，每条标明骨架有总结没有、总结有骨架没有或两边说法不同。提取遗漏或理解偏差就改总结；稿子和骨架确实不同的，总结仍按稿子写，不按骨架增删或改事实，列给作者。没有骨架时以总结为准。核过才派改写，改写子代理只读总结和读者台账，不读骨架和原文。
-   - **章节功能与粒度**：每章先写一句读者任务。摘要交代问题、方法、规模、核心发现和贡献，只留理解发现必需的数字、条件和边界，不逐项展开原因、区间和次级计数。结论交代确立了什么、边界与下一步，不复演实验。方法和结果讲步骤、证据与关系；讨论讲行动者和适用条件。
-   - 减少重复细节前，逐项记录同一事实在正文或表图中的准确位置。唯一结果、必要限定和核心发现不能删。长度和数字量只作诊断，不按范例设配额。
-   - **段落任务**：按六原则卡「六原则的共同操作」诊断，既查**内容未接齐**，也查**内容已在但压进句内结构**，包括前置修饰串、嵌套所属和名词化。第 2 轮起，改前列出有问题的段落，每段一句「读者要补哪一步关系—已有来源在哪里—准备怎样重组」；压缩疑点定位到具体短语，来源定位到全文已有段落或表图。找不到依据或解释不唯一就报告，不编原因。这个记录是改写的起点，不限定改写范围，不要求每段填长台账、套同一种形状或凑改动数。
-   - **全文篇幅分配**：记录作者批准的全文页数或篇幅及其来源，先写出最短的清楚表达，再核全文版面并协调解释与去重的空间。去重须保留读者在本处理解结论需要的分母、实例和限定，不能只确认别处仍有同一事实。章节增长可由别处删重复抵消，不能删事实补预算，也不能自行放宽全文上限。放不下时报告具体冲突及未解决句子，不把关系压回名词串来满足局部词数；每轮仍编译验收。
-3. **基线**：`python3 scripts/score.py <out>/orig --main main.tex`，记进 `LOG.md`。
-
-## 每一轮
-
-### 1. 并行改写
-
-每章一个全新子代理（Agent tool，`general-purpose`），**在同一条消息里一起派出去**。子代理之间不共享上下文，每轮都是新的子代理。
-
-- **第 1 轮**：不读原文，按本章结构化总结和读者台账整章重写，章内顺序按读者期待安排，晚兑现的提前，六条按 `PAPER.ARGUMENT_STRUCTURE` 的从头写执行，写完再按 `skills/writing-anti-ai/SKILL.md`「⚠️ 最高优先级：解释式语域六原则／执行顺序」过一遍自己的稿子。不在原文上局部修补：只改一部分，改过的和没改的接不上，读起来零碎。主代理把重写结果覆盖回章节文件再拼回；摘要那一章只重写 abstract 环境内的正文。
-- **第 2 轮起**：以六原则（`$CS/policy/rules/prose-explaining-register.md`）为改写主任务，按其「六原则的共同操作」逐段检查整章，不重跑完整润色。关系藏在句序或名词串里时，可调句序、拆合句、重组段落；单句或单条原则合格不等于整段讲清。论断和支撑的搭法按 `PAPER.ARGUMENT_STRUCTURE` 做，可跨段调序和合并。修一处后通读前后文，接不上的一并重写，必要时整章重写。缺的设计理由和文献只报告，不补。<!-- policy:PAPER.ARGUMENT_STRUCTURE --> 硬约束和新增改动每轮复核。已测稿件支持这个方向，不足以推断所有稿件重复完整 skill 都无益（E8、E9）。
-
-子代理提示词模板（把 `{}` 换掉）。每条任务级硬约束都带规则 ID 或作者指令的可定位来源；工作范围约束注明本 skill 的小节。发出前核对实际 prompt 与模板的差异，新增条款缺来源就不发送。不从一次回退推导新的句式禁令或保留令，也不要求一组自然语言句子用同一种写法；术语和标签可以一致。
-
-```
-你负责改写 {file}（{chapter}），只改这一个文件{abstract_note}。
-先完整读 {CS}/policy/rules/prose-explaining-register.md（重点「Requirement」「六原则的共同操作」「Check」）和 {CS}/policy/rules/prose-negation-contrast.md（重点「Requirement」「Check」）。
-每轮必读并执行 {CS}/policy/rules/prose-midsentence-colon.md、{CS}/policy/rules/prose-semicolon-restriction.md「Requirement」「Check」；另读 {CS}/skills/writing-anti-ai/SKILL.md「⚠️ 最高优先级：解释式语域六原则／执行顺序」，本轮执行范围按下方轮次要求。
-{round_rule}
-硬约束：
-- [来源：writing-anti-ai-loop §准备、§并行改写] {write_rule}
-- [来源：writing-anti-ai-loop §核保真] 保真以命题为单位，不增删事实；数字可减少重复提及，不改引用、公式、\label 和 \ref 的目标。figure / table 环境、caption、公式、代码、\cite 键都不动。自定义宏（例如只在某个版本出现的 \extonly{…}）的调用和包住的范围都不动。区分事实消失、必要限定消失与同一事实少重复一次；记录同一论断在正文或表图中的准确落点，不能只凭数字字符串还在，也不能仅因本章不再精确报数就回退。坏结果、分母、范围和安全含义仍须显著、准确保留。caption / table 不在本次标点检查范围，只报已排除计数；其他受保护正文若违规，只报告冲突，不据此放行。
-- [来源：PROSE.EXPLAINING_REGISTER、PROSE.HEDGING_DISCIPLINE] 不改变论断的强度、条件和范围。只用整篇论文已明确给出的解释、原因和关系；跨句或跨节移用要注明来源。同一关系换结构不算新增事实，推测不能当已写明的原因。原意不清时报告。
-- [来源：writing-anti-ai-loop §并行改写；有作者要求时填 {length_source}] {length_rule}
-- [来源：writing-anti-ai-loop §不要做] 只按规则和读者任务改，不按词频改。
-- [来源：PROSE.EXPLAINING_REGISTER、PROSE.NEGATION_CONTRAST、PROSE.MIDSENTENCE_COLON、PROSE.SEMICOLON_RESTRICTION、PROSE.EM_DASH_RESTRICTION] 命题保真始终有效，标点优先级执行 {CS}/policy/rules/prose-midsentence-colon.md、{CS}/policy/rules/prose-semicolon-restriction.md「Requirement／适用范围与优先级」。不能兼得时报告具体冲突，不删论断、不报通过。rather than / instead of 先核定义／范围的必要区分，其余按三判据逐条给依据，不能因入锁就保留。
-改前任务（第 2 轮起；来源：writing-anti-ai-loop §准备）：
-按六原则卡「六原则的共同操作」检查内容未接齐和内容已在但压进句内结构两类问题；列出有问题的段落，每段一句「读者要补哪一步关系—已有来源在哪里—准备怎样重组」，压缩疑点指出具体短语。
-回复（简述改动量和保留理由，尽量在 400 字以内；语义风险报告不受此上限限制）：
-1. 第 1 轮报总结里放不进去或原意不清的项；第 2 轮起报改了大约几处；
-2. 第 2 轮起，没改的段落，每段一句具体解释链；有压缩疑点却保留的句子，指出具体短语，说明其修饰关系、动作对象或指代为何能直接解析。「范围明确」「术语准确」「流程完整」或原则编号不能单独作为保留理由。改了的段落看 diff 和完整段落，不重复列台账；
-3. 第 2 轮起，条件、强度、范围和关系有改动的，逐条给出原句和新句；去重注明命题保留的准确落点，语义风险不能为了字数省略；
-4. rather than / instead of 的必要划界依据或三判据判定，以及原文里看到的事实问题（只报告，不改）。
-```
-
-- `{round_rule}`，第 1 轮：`读 {summary}，它是本章的全部内容来源：每一项都用上，不增不减。不读 {file} 的原文。再读 {ledger} 的期待清单和本章各行：按读者期待的顺序安排本章，读者等不及的定义和兑现提前；台账只定顺序和轻重，内容仍只来自 {summary}，稿内答不了的期待只报告，不补。再读 {CS}/policy/rules/paper-argument-structure.md「Requirement」「两种入口」，按从头写执行六条，自行决定论断和段落的顺序；要原样保留的块逐字放回。写完按 {CS}/skills/writing-anti-ai/SKILL.md「⚠️ 最高优先级：解释式语域六原则／执行顺序」过一遍自己的稿子。`
-- `{round_rule}`，第 2 轮起：`以六原则为主任务，按六原则卡的共同操作逐段检查，必要时重组段落。另读 {CS}/policy/rules/paper-argument-structure.md「Requirement」：支撑排在论断之前且不属于卡内例外时调序，读者要靠推断才看得出的支撑关系在稿内已明确时点明，缺的设计理由和文献只报告，不补。修一处后通读前后文，接不上的一并重写，必要时整章重写。不重跑完整润色；硬约束和新增改动每轮复核，完成后按 {CS}/skills/writing-anti-ai/SKILL.md「⚠️ 最高优先级：解释式语域六原则／执行顺序」第 3 步查反向压缩。`
-- 第 2 轮起，只锁有回退记录的原句。`locks.json` 用对象数组，每条必填 `sentence`（原句）、`orig`（相对台账或绝对路径）、`rollback_round`（正整数）、`rollback_reason`、`proposition`（含条件和强度）。`python3 scripts/guardrails.py locks <out>/locks.json` 核对原句逐字存在于 orig，输出原文哈希和位置；可填 `orig_sha256` 固定基线，变了就拒绝。旧式字符串数组、缺字段或找不到原句都拒绝。
-- 机器只能验证原文来源，不能凭五个字段证明真实回退。主代理另核对该轮 diff / 回退记录确实恢复了原句，记录证据位置；未经这一步不得派发。不要给旧数组补个来源标签就算重建完成。
-- **锁保护命题，不保护语法外壳。**原句含零容忍候选时标「只锁命题」，不能要求逐字保留；换成合规结构。其余锁默认不动，若阻碍六原则重组，改写者给保义候选和理由，主代理按「审改动」核对实际语义变化；不能因某个候选的局部失败锁死原来的语法结构。
-- 作者批准的事实修复单列语义基线、批准来源；后续保真对照批准版本，orig 不动，不冒充回退原句。
-- `{summary}`：`<out>/summary/<章名>.md`；`{ledger}`：`<out>/summary/reader-ledger.md`；`{rewrite_file}`：`<out>/rewrite/<章名>.tex`，主代理核过再覆盖回章节文件。
-- `{write_rule}`，第 1 轮：`把重写结果写到 {rewrite_file}，不改其他文件，不跑会写文件的命令。`；第 2 轮起：`只用 Edit 改 {file}。不建任何文件，不改其他文件，不跑会写文件的命令。`
-- `{abstract_note}`，摘要那一章：`，并且只改 abstract 环境`；其他章为空。
-- `{length_rule}`：`按准备阶段分配给本章的解释与去重任务调整篇幅，先写最短的清楚表达再核版面，以作者批准的全文页数或篇幅验收。去重保留本处理解所需的分母、实例和限定，放不下报告具体冲突，不压回名词串；章节增长可以由别处删重复抵消，不能删事实（见「准备／全文篇幅分配」）。`填入具体全文上限、作者来源及本章分配；未提供上限时沿用当前已批准要求，无可确认要求则报告篇幅变化，不自设逐章上限。每轮编译核对页数，词数不能代替版面验收。
-
-### 2. 审改动
-
-主代理负责，不交给子代理。
-
-1. 第 1 轮：逐章通读新稿，对照结构化总结和 `orig`，查论断、支撑、条件、数字和引用有没有丢、有没有新增。拼回后按阅读顺序查术语先用后定义：章节并行重写、顺序调整都可能造出跨章的先用后定义，调用 `claim-architecture-review` P1 的「Define before use」扫新稿全文，结果记进 `LOG.md` 并按它的最小修法处理。再派一个全新读者按同一读法读新稿，写 `r1/reader-ledger.md`，和原稿台账比：原来晚兑现、未兑现的有没有解决，有没有新问题，记进 `LOG.md`。第 2 轮起，看改前的问题定位和改后没改段落的理由：按回复第 2 项复核具体解释链及保留的压缩疑点，不能只贴原则编号；理由站不住时重新定位问题。逐条看回复第 3、4 项。**保真保护命题，不保护语法外壳**：换主语、名词化改动词、显式写出原有条件，本身不算改变命题。因保真回退须指出行动者、对象、量化、条件、因果或证据强度的具体变化，不能只报换了主语或加了 `can` / `may`。语法挂靠错误等局部失败，先给一次不增事实、不弱化限定的保义修复机会，仍失败再回退，记录仍未解决的歧义；在 `LOG.md` 记录修复或回退理由。无依据的新事实不得保留。
-2. 逐章读本轮的 diff（`git diff --no-index --word-diff <上一轮> <out>/work`）；第 1 轮是整章重写，diff 读不出，读全文对照原文。重点看：
-   - 条件和范围：原来不限定的论断被加了条件，或者反过来；
-   - 新出现的因果和推论；
-   - 数字换成回指（「this rate」）以后，读者在本处还能不能理解结论所需的分母、实例和限定，不只查能否在别处找到原值；
-   - 连接词改动以后，读者是否还看得出谁在支撑谁（`PAPER.ARGUMENT_STRUCTURE` 第 4 条）。
-3. **最终关系复核**：首轮在第二个 pass 后，后续轮在改写完成后，按六原则卡「共同操作」第 5 步比较改动段落，并复核未改却有压缩疑点的句子及其保留理由，读完整段落；不能只复核改动段落。按 `skills/writing-anti-ai/SKILL.md`「⚠️ 最高优先级：解释式语域六原则／执行顺序」第 3 步检查反向压缩，不能只凭数字齐全验收；原有原因、对照、限定须仍明确，只换语态或重复标题不算改善。回退或保义修补后，对受影响段落再做此检查，不扩成全文长台账。
-4. 子代理报告的原文事实问题不在这里修，收进最终报告交给作者。
-
-### 3. 核保真
-
-```
-python3 scripts/fidelity.py <out>/orig <out>/work
-```
-
-- 退出码 1：引用键或 `\label` 出现或消失、`\ref` 指向原文没有的标签，或者出现了 `NOT IN ORIGINAL` 的数字或公式。逐项处理：新事实改回原文；只是把原文里的值说明白了（例如原文 `$W\in\{1,2,5,10\}$`，改写写出 `$W=10$`），在 `LOG.md` 里写明理由后保留。
-- 丢失的数字只报告，不自动算失败。逐项区分「事实消失」「必要限定消失」「同一事实少重复一次」：前两种必须修复，后一种还须通过「准备／全文篇幅分配」的本处理解检查。同一论断已在正文或表图中准确保留，不能仅因本章不再精确报数就回退；记录其对象、分母、条件、强度及落点，不只比数字字符串。坏结果、范围和安全含义仍须显著、准确保留，不能用含糊回指掩盖。局部挂靠等错误先按「审改动」保义修复一次，失败再退。
-
-### 4. 核规则
-
-每轮审改动、核保真后执行，过关才打分。第 2 轮不重跑完整润色，不等于停查硬约束。
+## 关卡
 
 ```bash
-bash "$CS/policy/lint.sh" <out>/work
-python3 scripts/guardrails.py <out>/work/main.tex --json <out>/rules-rN.json
+gate init <论文目录> <论文目录旁>/<论文名>-revised --main main.tex --venue conference|journal [--pages N]
+gate check <out> <阶段 1-6>
+gate chapter <out> <章名> [--unchanged 理由]
+gate status <out>
+gate deliver <out>
 ```
 
-- 完整 lint 与候选枚举不能互相代替。枚举从摘要到参考文献前的全部正文，含脚注、列表、宏参数和输入文件；豁免、排除及其计数执行 `policy/rules/prose-midsentence-colon.md`、`policy/rules/prose-semicolon-restriction.md`「Requirement」「Check」。不能整块跳过盒子、括号或未改内容。
-- JSON 记录文件、行号、规则 ID、源哈希、正文范围与各类计数；简表输出到 stderr。退出码 0 为无候选，1 为有候选，2 为解析或覆盖失败。对照候选仍需按规则卡判档；脚本不代替语义判定，也不执行 TeX；支持静态 input/include 与源码中的宏参数。调用的自定义宏若在定义中藏了候选，报覆盖错误，展开后复核；不能据此宣称生成文本已全覆盖。
-- 冒号和分号的违规判定、非散文豁免、排除计数及修法执行 `policy/rules/prose-midsentence-colon.md`、`policy/rules/prose-semicolon-restriction.md`「Requirement」「Check」。em-dash 照旧，档 A 对照仍可待判。非散文豁免须记理由。违规与待判断都为 0 才通过；无输出、空正文、空章节、漏摘要或解析失败一律失败。范围内的受保护正文也要报告冲突，不能静默放行。
-- 回退、合并、换快照后重新跑最终文件。旧报告不可复用；`--check-report <旧报告.json>` 可核对输入哈希，变化时报覆盖错误，仍会重新枚举。
-- 失败时只把原句、位置和规则交回改写者，不给分数或检测器信息。每轮至多补修两次；仍失败则保留最近合格版本，汇总未解决项，不报完成。
-- 批量清标点或展开解释后，组合检查新句是否套同一框架。按 `PROSE.CAUSAL_CONNECTIVE` 判断关系，不因词多换同义词；同一关系可用同一连接词，不同关系不能靠同一词掩盖。新增计数、因果、闭合列举和情态逐项回原文核对，需要重写的交回改写者。
+- **`gate check <out> N` 没通过，不开始第 N+1 阶段。**每次检查都从第 1 阶段重查当前稿子，后面的修改弄坏了前面的要求也会被拦下。
+- **只有 `gate deliver` 生成的 `<out>/final/` 才是交付稿。**没有它就如实说停在第几阶段、还剩什么，不说完成。
+- `FIX` 必须改好。`DECIDE` 是候选，先判断：该改就改；不该改就在 `decisions.json` 写一条理由。`AUTHOR` 只有作者能放行，写 `"by": "author"` 并附作者原话；作者没说过就不能代写，留到最后一起问。
+- 理由要说清这一处为什么合适，不写「已确认」。阈值只用来找出要看的地方，不为消掉提示硬拆、硬并或加话。所有理由会列进 `REPORT.md`，作者看得到。
+- 脚本误报就写理由并在交付时说明，不改脚本，不改 `state.json`。
 
-标点硬规则的由来见 `policy/rules/prose-midsentence-colon.md`、`policy/rules/prose-semicolon-restriction.md`「Rationale」。
+```json
+[{"id": "long-paragraph:1a2b3c4d", "by": "agent", "reason": "一条完整论证，拆开就断了"},
+ {"id": "algorithm:140bedbf", "by": "author", "reason": "实证研究，用流程图", "quote": "这篇不用伪代码"}]
+```
 
-理由：MSR H 组自报零命中，摘要的 “]; 54.2” 仍在；G 检出 14 处不证明覆盖完整。F 新增 11 个 therefore、H 七句同框架说明组合验收也不能省；这些次数不构成新禁令（E12）。
+## 全程不变的规则
 
-### 5. 编译和打分
+- 只改 `<out>/work/`。原稿不动，不 push，作者批准才同步回去。
+- **不编。**不新增事实、数字、理由、文献和现实例子。缺的动机、数据、理由写进 `questions.md` 问作者。
+- **不加强结论，也不加防守。**审稿人很少因措辞略强而扣分，却会被成堆的限定和自我辩护劝退。Codex 或其他模型的审查意见，只改事实错误和真正说过头的论断；要求「更严谨」而多加的限定一律不收。
+- Discussion 之前按产品发布的写法：先说做成了什么，范围说准，不自贬、不预先辩护。辩护性的限制放进 Discussion，没有就放倒数第二章或附录。设计、定义和定理成立所需的条件留在原处，平实写一次。<!-- policy:PROSE.OVER_DEFENSIVE -->
+- 读起来顺优先于面面俱到。
 
-- 有 `latexmk` 时编译 `work/` 的一份临时拷贝。未定义的引用和 ref 必须是 0，记录正文终页、参考文献起页和总页数，不只记总页数。有页数要求时按编译验收；临时放开要记作者来源，标「内容候选，版面未通过」，不能称可投稿完成版。
-- 有 PDF 时查段末一两词的悬浮行、溢出和浮动体。先尝试不改文字的排版修复；改文字就重跑保真和规则。不删目的、情态、条件或精确限定来省一行。
-- 已有表达评估时用 `python3 scripts/score.py <out>/work --main main.tex --evaluation <本轮评估.json>`。文件必须携带逐单元判断和源文件哈希；脚本拒绝陈旧来源，不接受只给一个分数的文件。
-- 已授权服务用 `python3 scripts/score.py <out>/work --main main.tex --base <上一轮快照>` 取文风及 `gain_top3_share`。`style` 必须是 `era_similarity_bounded`，原始年代值仅供诊断。与基线比较时也传 `--base <out>/orig`，避免多轮分散换词绕过集中度检查；不向子代理暴露这些值。
-- **集中度护栏**：任一比较的 `gain_top3_share > 0.5`，该次涨分不得作为续轮或选稿优势；脚本同时标记 `concentrated_gain`。它衡量向历史方向移动的虚词贡献集中程度，不证明质量好坏。`null` 表示样本不足或虚词移动太小，字段缺失表示未提供；均不能自动当作通过。虚词移动太小时，只有原文对照确认是合规措辞或结构修改带来的收益，才可采用该风格优势；缺数据则放弃分数选稿，照常保留已确认的表达改善。
-- 保存 `r<N>/` 快照，`LOG.md` 记录具体改善／退化、独立表达评估范围、保真、规则、版面、带护栏文风分及相邻轮／基线集中度。评估未完成就明确记未评。
+## 1. 先当读者
 
-### 6. 停不停与选稿
+放开页数限制，`--pages` 只在第 6 阶段核对。派一个全新子代理，按 `$CS/skills/claim-architecture-review/references/human-reader.md` 从头读一遍原稿，写 `reader-ledger.md`：每章的期待、兑现位置、看不懂的地方。这一步通过前不改稿。
 
-- 只有仍存在明确、可保真处理的表达障碍或适用写作规则问题才继续改写；任务须能定位到原文，不能写成词频目标。没有具体任务就停，即使分数还低；本轮没有可确认的表达或规则改善也停，即使分数上涨。不为了跑满轮数制造问题。
-- 最多 4 轮（含第 1 轮）。达到上限表示本次处理结束，不代表全文合格；未解决项仍需报告。
-- 不把旧 80 分当验收线，也不把涨幅不足 1 分当唯一停手条件。降低总分中文风权重不改变这些约束。分数不涨但有确认改善时可以保留；分数涨但只是换词或制造重复句架时不算改善。
-- 先用保真、规则、版面及带必要上下文的比较决定采用改动；可做盲读时隐藏版本标签和分数。局部改善与退化并存时逐项选择，不自动选整轮最高分。表达明确较好的版本不因文风低而淘汰；只有上下文比较确认候选相当、且具体改动合理时，才用通过上述护栏的历史文风优势作次级选择依据。未评、结论不明或集中度未核查均不等于相当，不能用分数代替判断；同分或无可靠优势时取更早的合格版本。
-- 采用版本须同时满足规则与当前版面要求。超页先处理具体空间冲突，不将其称为“没涨分”。未编译且有页数上限时版面仍待验收。
+## 2. 先改结构
 
-选定或组合后复制回 `work/`，重新核保真、规则、段落关系及版面；组合文本重新计文风及相对基线的集中度，不能拼接沿用各轮分数。没有合格快照时交付未通过项，不称完成；若选择了某个局部改动，说明其表达或适用规则依据及保真依据。表达通过率只汇总固定单元的已完成判断，重大条件／分母／保证范围问题单列，不被其他单元抵消。
+跑 `claim-architecture-review`，产物放 `<out>/architecture-review/`。它本身只提建议；在本流程里主代理直接在副本上执行，删掉或搬走的内容记进 `relocation-map.md`。第 1 章最重要，通常也最不清楚，先改它。
 
-## 不要做
+- **引言**用顶格粗体小标题带段落（`\noindent\textbf{Research gaps.}`、`Challenges`、`Our approach`、`Contributions`），不开小节。每条贡献以 We 开头，对应前面说的一个不足。贡献列表后紧跟一段主要实验结果，数字从正文已有结果里取。期刊再加一段 Paper Organization。
+- **伪代码**至少一个 `algorithm` 块，写核心流程，只含论文已写明的步骤，复用正文符号。<!-- policy:PROSE.PSEUDOCODE_ABSTRACTION --> 实证类论文不适合时由作者放行。
+- **符号表**：期刊必须有，放附录，`\label{tab:notation}`，单栏 booktabs，正文在预备知识处引用一次。会议不强求。
+- **术语**：正式定义前不出现，需要提到就先用大白话说。同一概念全文一个名字，符号先定义再用。每个自造术语、角色和符号在 `definitions.json` 占一行：
 
-- **不把分数、分数的变化或检测器的任何信息告诉子代理。**子代理只读规则卡。
-- **不根据检测器去写规则。**哪些词被计分、各占多少，不能成为新规则的来源。规则只能从「作者在为读者做什么」出发；新规则先在没参与制定它的论文上验证解释是否更清楚。年代相似度与变化集中度均不能认证或否决质量改善。
-- 不为了涨分把正文里的数字挪进表格，也不删正文里的结果。第 5 条允许减少在正文或表图中已有准确落点的同一命题的重复提及，不允许丢结果或必要限定。
-- 不发送无规则或作者来源的硬约束，不给自然语言句组规定统一句式。
-- 不在子代理之外自己逐句改写来追分。主代理只做回退和保真修补。
-- 不碰原稿，不 push 到 Git 或 Overleaf，除非作者明确批准。要推到 Overleaf，建议把改写放进 `rewrite/sections/` 再加一个 `main-rewrite.tex`，主稿不动。
+  ```json
+  [{"name": "Canary Filter", "defined_by": "We call this check the \\emph{Canary Filter}", "not": ["canary checker"]}]
+  ```
 
-## 交付
+  `defined_by` 逐字抄定义句的一段（LaTeX 原样，JSON 里反斜杠双写），`not` 列出要统一掉的别名。
+- **段落**按 `$CS/policy/style-guide.md` §6.1b。过长的先看能否拆，讲几件并列的事就改成段内列表；过短的并进上下文。
 
-最终报告给作者：
+## 3. 逐章改，一次一章
 
-- 最终版的位置（`<out>/work`）；
-- 分别报告规则验收、可读性结论和带护栏的历史文风分，不互相替代；可读性注明改动段落的关系改善或退化，盲读未做就写未验。表达通过率列分子、分母、覆盖率、重大问题和待核项；文风注明偏好定义及集中度核查，基线也注明已评范围，不报未经计算的总分。
-- 保真结果，以及保留下来的每一处 `NOT IN ORIGINAL` 的理由；
-- 回退了哪些改动；
-- 有骨架时，稿子和骨架的差异（`summary/skeleton-diff.md`），作者自己决定以哪边为准；
-- 原稿和新稿的读者台账，以及仍未兑现、需要作者补内容的期待；
-- 子代理报告的原文问题，原样列出，作者自己决定改不改；
-- 规则台账、源哈希、锁来源与未解决项；
-- 正文终页、参考文献起页、总页数和布局验收状态（未编译则注明）。
+按文中顺序，每章派一个全新子代理，**上一章记完才派下一章**，每章只过一遍。`gate chapter` 会拒绝乱序，也会拒绝后面的章节提前被改。
+
+子代理的任务写四件事：只改哪个文件的哪一章；完整读 `$CS/skills/writing-anti-ai/SKILL.md` 并按它的执行顺序改；读 `definitions.json` 和 `reader-ledger.md` 里本章的行；本页「全程不变的规则」。不给它分数或检测器信息。
+
+主代理逐章看 diff：意思有没有变，条件和数字有没有丢，新句子是不是在给自己辩护。没问题再 `gate chapter`。前面的章可以因后文回头补改。
+
+## 4. 通篇清过度防守和内部信息
+
+全新子代理读完整篇（含图注、表格、附录），找两类：过度防守，以及读者不需要的内部开发信息（文件名、版本、运行过程、返工经过）。<!-- policy:PROSE.NO_INTERNAL_PROVENANCE --> 能删就删；值得讨论的移到 Discussion。改完再写 `scan.json`，每条都会和当前稿子核对。之后正文再有改动，重扫改过的段落并更新它：
+
+```json
+{"read": ["00", "01", "02"],
+ "items": [{"quote": "原句", "kind": "defence|dev|limitation", "action": "delete|rewrite|move|keep",
+            "now": "改写或移动后的句子", "reason": "为什么这样处理",
+            "support": {"type": "paper|cite|question", "value": "稿内原文 / bib 键 / 要问作者的话"}}]}
+```
+
+**限制要照写，改的是解释方式**（`PAPER.LIMITATION_NECESSITY`）：说清在什么真实部署里这个范围就够用、谁在什么时候怎么做。优先用论文已写的部署场景（`paper`），其次用公认的通用做法并引 bib 里已有的文献（`cite`），两样都没有就问作者（`question`）。
+
+## 5. 参考文献
+
+```bash
+python3 $CS/skills/citation-verification/scripts/bib_records.py <out>/work/main.tex <out>/references.json
+```
+
+有 DOI 或 arXiv 编号的自动取原始记录，其余逐条打开论文页面手填。标题、全部作者及顺序、年份、venue、DOI、链接逐项比对；对不上以来源为准改 `.bib`。查不到就留 `unverified`，不凭记忆填，由作者决定换掉还是保留。撤稿和「文献是否支撑这句话」按 `citation-verification` 第 4 步查。
+
+## 6. 通读、版面、交付
+
+1. 全新子代理按第 1 阶段的读法读新稿，写 `reader-ledger-final.md`，和原台账比：原来看不懂的解决了没有，有没有新问题。之后再改正文，就重读改过的章并更新台账。
+2. 编译：在 `work/` 的临时拷贝里跑，把日志放到 `<out>/build/<主文件名>.log`。
+3. 这时才管页数。给了 `--pages` 就数 PDF 正文页写进 `final.json`（`{"body_pages": 12}`）。超页先缩图表、再移附录，不压句子。
+4. `questions.md` 写给作者的问题，没有就写 none。
+5. `gate deliver <out>`。
+
+给作者的话只说：改稿在哪，结构上动了什么，需要回答哪些问题，参考文献有几条没核实。

@@ -147,6 +147,7 @@ class Source:
         self.main = main.resolve()
         self.files: dict[str, dict] = {}
         self.texts: dict[str, str] = {}
+        self.skipped: list[str] = []
 
     def expand(self, path: Path, stack: tuple = ()) -> tuple[str, list[tuple[str, int]]]:
         path = path.resolve()
@@ -164,11 +165,15 @@ class Source:
         for m in re.finditer(r'\\(input|include)\b', clean):
             a, b, end = group(clean, m.end())
             name = s[a:b].strip()
-            if re.search(r'[\\#{}]', name) or not name:
+            if '#' in name:  # 宏定义里的带参数输入，展开不了；记下来由报告说明未覆盖。
+                self.skipped.append(name)
+                continue
+            if re.search(r'[\\{}]', name) or not name:
                 raise ValueError(f'非静态输入，无法保证覆盖: {name}')
             child = self.main.parent / name
-            if not child.suffix:
-                child = child.with_suffix('.tex')
+            # 与 TeX 相同：先找加 .tex 的文件，文件名可以带点（1.Introduction）。
+            if child.suffix != '.tex' and (not child.suffix or child.with_name(child.name + '.tex').is_file()):
+                child = child.with_name(child.name + '.tex')
             text, mapping = self.expand(child, stack + (path,))
             parts.extend([s[last:m.start()], text])
             origins.extend((key, j) for j in range(last, m.start()))
@@ -229,6 +234,9 @@ def annotate(s: str) -> tuple[list[str], list[str], list[tuple[int, int]]]:
         while pos < len(clean) and clean[pos].isspace():
             pos += 1
         optional = cmd in TITLES | {'caption', 'item', 'includegraphics', 'footnote', '\\'} or cmd.startswith('cite')
+        # \citep[see][p. 3]{x} 有两个可选参数。
+        while cmd.startswith('cite') and re.match(r'\s*\[', clean[pos:]):
+            _, _, pos = group(clean, pos, '[')
         if optional and pos < len(clean) and clean[pos] == '[':
             a, b, pos = group(clean, pos, '[')
             # 标题/caption 的短参数也是可见文本，不能当布局参数丢掉。
@@ -323,6 +331,26 @@ def enumerate_body(s: str) -> tuple[list[dict], list[tuple[int, int]], list[str]
     return sorted(hits, key=lambda h: h['offset']), sections, marks
 
 
+def drop_outer(before: str, s: str) -> str:
+    """片段之前就打开的环境（如 frontmatter）在片段内结束时，等长抹掉那个 \\end。"""
+    opened = []
+    for m in re.finditer(r'\\(begin|end)\{([^}]+)\}', view(before, lexical(before))):
+        if m[1] == 'begin':
+            opened.append(m[2])
+        elif m[2] in opened:
+            opened.reverse()
+            opened.remove(m[2])
+            opened.reverse()
+    for env in opened:
+        depth = 0
+        for m in re.finditer(r'\\(begin|end)\{' + re.escape(env) + r'\}', s):
+            depth += 1 if m[1] == 'begin' else -1
+            if depth < 0:
+                s = s[:m.start()] + ' ' * len(m[0]) + s[m.end():]
+                break
+    return s
+
+
 def counts(hits: list[dict]) -> dict:
     hits = [h for h in hits if h['status'] != 'excluded']
     status = Counter(h['status'] for h in hits)
@@ -336,11 +364,11 @@ def check_macro_coverage(expanded: str, body: str) -> None:
     """不执行宏。正文调用的宏若藏了候选，要求展开后复核，不能报零。"""
     clean = view(expanded, lexical(expanded))
     unsupported = re.search(
-        r'\\(?:DeclareRobustCommand|(?:New|Renew|Provide|Declare)(?:Expandable)?Document(?:Command|Environment))\b', clean)
+        r'\\(?:(?:New|Renew|Provide|Declare)(?:Expandable)?Document(?:Command|Environment))\b', clean)
     if unsupported:
         raise ValueError(f'无法静态覆盖定义方式: {unsupported[0]}，须展开后复核覆盖')
     definitions = {}
-    for m in re.finditer(r'\\(newcommand|renewcommand|providecommand|newenvironment|renewenvironment)\b\*?', clean):
+    for m in re.finditer(r'\\(newcommand|renewcommand|providecommand|DeclareRobustCommand|newenvironment|renewenvironment)\b\*?', clean):
         pos = m.end()
         while pos < len(clean) and clean[pos].isspace():
             pos += 1
@@ -405,7 +433,7 @@ def scan(main: Path, old_report: Path | None = None) -> dict:
         if not tail:
             raise ValueError('找不到正文结束边界')
         start, stop = abstract.start(), abstract.end() + tail.start()
-        body = expanded[start:stop]
+        body = drop_outer(expanded[:start], expanded[start:stop])
         mapping = origins[start:stop]
         hits, sections, marks = enumerate_body(body)
         report['body_range'] = {'start': source.location(origins, start),
@@ -419,7 +447,7 @@ def scan(main: Path, old_report: Path | None = None) -> dict:
         check_macro_coverage(expanded, body)
         # 数学可作为有效章节内容，标题/引用键/注释不能冒充正文。
         content = ''.join(c if r in {'', 'math', 'code'} else ' ' for c, r in zip(body, marks))
-        content = re.sub(r'\\[A-Za-z]+|[{}\[\]]', ' ', content)
+        content = re.sub(r'\\[A-Za-z]+|[{}\[\]]', lambda m: ' ' * len(m[0]), content)  # 等长，偏移不能动
         end_abstract = re.search(r'\\end\{abstract\}', body)
         if not end_abstract or not re.search(r'[\w]', content[len('\\begin{abstract}'):end_abstract.start()]):
             raise ValueError('摘要或正文为空')
@@ -442,6 +470,7 @@ def scan(main: Path, old_report: Path | None = None) -> dict:
     except (OSError, UnicodeError, ValueError) as e:
         report['errors'].append(str(e))
     report['files'] = list(source.files.values())
+    report['uncovered_inputs'] = source.skipped
     report['counts'] = counts(report['findings'])
     report['by_rule'] = {rule: counts([h for h in report['findings'] if h['kind'] == kind]) for kind, rule in RULES.items()}
     report['by_file'] = {}

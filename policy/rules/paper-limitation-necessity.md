@@ -26,7 +26,7 @@ Limitations 小节（以及 Discussion 里承担同样职能的段落）里的�
 |---|---|---|---|
 | **A. 发现的边界** | 说明某个结果在什么条件下成立、在哪里未经检验、依赖什么假设、在什么情形下失效 | 它点得出**被它限定的那个结果或主张**，读者读完会改变对那个结果的使用方式 | 保留。写平实，带锚点（数据集、规模、表号） |
 | **B. 作者的边界** | 解释为什么没做更多：算力不够、时间不够、"留待 future work"、"更大规模的研究会更好" | 点不出被限定的结果，只说明工作量可以更大 | 先试着改写成 A：它背后若藏着一个真实的适用边界，就丢掉理由、只写边界（"due to compute we only test 7B models" → "Results are measured on 7B–13B models; behaviour at larger scale is untested."）。改写不出 A 就删，或在 Conclusion 里压成一行 future work |
-| **C. 没有证据的辩护** | 用断言或别人的做法挡一个批评："one might argue …; however, X is widely used and we believe …" | 去掉辩护之后，剩下的部分是否限定了某个结果？辩护里有没有本文自己的证据？ | 剩下的是 A 就写成 A；什么都不剩就删。**例外**：它若是某条真实审稿意见唯一可见的答复，只许移、不许删（与 `PROSE.OVER_DEFENSIVE` 相同的保护） |
+| **C. 没有证据的辩护** | 用断言或别人的做法挡一个批评，不写明限制："one might argue …; however, X is widely used and we believe …" | 去掉辩护之后，剩下的部分是否限定了某个结果？辩护里有没有本文自己的证据？ | 剩下的是 A 就写成 A；什么都不剩就删。**例外**：它若是某条真实审稿意见唯一可见的答复，只许移、不许删（与 `PROSE.OVER_DEFENSIVE` 相同的保护） |
 
 **留下的每一条都要写全三件事：顾虑、事实、影响。** Discussion 是论文里专门放限制、边界和潜在审稿意见的地方，这些内容放在这里，就是为了不进正文前面。所以每一条都要说清：
 
@@ -35,6 +35,8 @@ Limitations 小节（以及 Discussion 里承担同样职能的段落）里的�
 3. **影响**：它改变了读者对哪个结果的理解或使用方式，稿内有数字就带上数字。
 
 只有事实的一条（"the labels were checked by independent model review and by reference runs"）是半成品：读者读完会问"然后呢"。它不删，要补齐顾虑和影响；补的内容只能来自稿内已有的证据（表、附录里的数字），稿内没有就列给作者。
+
+**用真实部署场景解释限制，也不是 C 类。** 限制本身照写，不加强结论，接着说明在什么部署里这个范围就够用：谁在什么时候怎么做，为什么这个设计合理。场景优先取论文已经写到的；没有就用公认的通用做法，并引 `.bib` 里已核实的文献。不编现实例子。两样都没有就列给作者。它和 C 类的区别在于：限制仍然写明，并且有稿内场景或已核实的文献支撑；C 类用别人的做法把限制挡掉。
 
 **提前回应潜在审稿意见不等于 C 类。** 一个认真读本文的审稿人会因本文某个设计选择提出的疑问，用本文自己的证据回答、并写出影响，是 Discussion 的正当内容，按 A 类写。C 类是**没有证据的辩护**：靠断言（"we believe it is representative"）或别人的做法（"widely used in prior work"）来挡一个批评。
 
@@ -89,6 +91,17 @@ Removing one \textsc{clarify} template raises $S$ by at most 0.062
 ```
 
 顾虑：模型出题、模型审核，共有的错误会漏掉。事实：三类标签各自受什么检查约束。影响：最弱的一类去掉一个模板，分数最多变 0.062。
+
+### Pass（用部署场景解释）
+
+```latex
+The filter checks updates once per hour, so a change made within the hour
+is not caught until the next check. Operators of the deployment in
+Section~\ref{sec:deploy} publish updates in a nightly window, and an hourly
+check runs several times before the first user receives one.
+```
+
+限制写明（一小时内的改动查不到），场景来自论文已有的部署，没有加强结论。
 
 ### Fail
 
