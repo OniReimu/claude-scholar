@@ -1,7 +1,7 @@
 ---
 name: paper-self-review
 description: This skill should be used when the user asks to "review paper quality", "check paper completeness", "self-review before submission", "audit this draft", "run the submission checklist", or "is this paper ready to submit". Runs the systematic pre-submission quality checklist — abstract/intro/method/experiment completeness, figure and table conformance (booktabs, direction indicators, resizebox, dimension budget), math/notation consistency, citation checks, prose-rule sweep (PROSE.*), internal-provenance leaks, and venue compliance. Report-and-propose only. Do not use for paragraph-level structural editing (claim-architecture-review, which runs BEFORE this), prose rewriting (ml-paper-writing / writing-anti-ai), or reviewer-response drafting (review-response).
-version: 0.1.3
+version: 0.1.4
 ---
 
 # Paper Self-Review
@@ -40,6 +40,7 @@ Verify the logical coherence of the paper:
 - Does the experimental design support the research hypotheses?
 - Are result interpretations reasonable?
 - Are conclusions supported by evidence?
+- Does the story hold for a first-time reader? On a full review, have a fresh subagent read the manuscript in order following `skills/claim-architecture-review/references/human-reader.md` and write `reader-ledger.md` in the output directory `claim-architecture-review` defines. Reuse an existing ledger only when the manuscript has not changed since it was written. Report every expectation paid late or never paid, a core definition that comes too late, and a predicted condition the paper never addresses; structural fixes go to `claim-architecture-review`. A targeted scan the user limited to one check skips this.
 - Is each section organised by outcome logic (problem → design → why → evidence) rather than by the order the work happened, and does the Abstract match what the strongest evidence actually supports (re-frame the claim, never the reported set)? <!-- policy:PAPER.OUTCOME_LOGIC -->
 - Does every negative-scope statement (not supported, excluded, reported for X only / no X claim, abstains, does not apply, not evaluated, `--` / N/A cells, footnoted exceptions) agree with every table, figure and prose count that reports the same object, and do pooled counts agree across abstract, introduction, body, conclusion and appendix? Run `bash policy/lint.sh --rule EXP.SCOPE_EXCLUSION_CONSISTENCY <dir>` over the **whole paper, not the diff**, and give each [A] pair its own verdict (consistent / contradiction / scope too broad); never pass the pairs in bulk. Fix each [B1]-[B3] count or make the noun phrase name the population difference. A contradiction is fixed in the generator that produces the counts, then every number citing that output is regenerated. <!-- policy:EXP.SCOPE_EXCLUSION_CONSISTENCY -->
 
@@ -199,6 +200,7 @@ Paper Quality Checklist:
 - [ ] Subsections containing fabricated results include a `[FABRICATED]` status declaration comment <!-- policy:EXP.RESULTS_STATUS_DECLARATION_REQUIRED -->
 - [ ] Every experiment carries one of the four roles; at least one rules out a competing explanation <!-- policy:EXP.EXPERIMENT_ROLE -->
 - [ ] Sections organised by outcome logic, not by the order the work happened <!-- policy:PAPER.OUTCOME_LOGIC -->
+- [ ] Reader pass done on the current draft, with every late or unpaid expectation fixed or listed for the author (`skills/claim-architecture-review/references/human-reader.md`)
 - [ ] Claims come before their support, design choices give the need rather than restating the method, and support relations a reader would have to infer are stated; missing reasons or citations are listed for the author, not invented <!-- policy:PAPER.ARGUMENT_STRUCTURE -->
 - [ ] SoK: taxonomy is explicit and operational <!-- policy:SOK.TAXONOMY_REQUIRED -->
 - [ ] SoK: methodology reporting is complete (sources + screening criteria) <!-- policy:SOK.METHODOLOGY_REPORTING -->
@@ -316,7 +318,6 @@ Use the quality checklist for final verification.
 ### Review Techniques
 - **Reverse reading** - Read from conclusion backwards to check logical coherence
 - **Read aloud** - Reading the paper aloud helps identify language issues
-- **Reviewer perspective** - Read as a human reviewer would, following `skills/claim-architecture-review/references/human-reader.md`
 
 ### Common Issues
 - Abstract too brief or too verbose

@@ -74,7 +74,7 @@ Studies of reviewer behavior show:
 2. **Why this is hard and important**
 3. **How you do it** (with specialist keywords for discoverability)
 4. **What evidence you have**
-5. **Your most remarkable number/result**
+5. **Your main finding in one plain sentence** (adapted: Farquhar asks for the most remarkable number; here a number is optional)
 
 ### Example (Good Abstract)
 
@@ -89,7 +89,7 @@ kernel regression. [How with keywords]
 We validate our theory on CIFAR-10 and ImageNet, showing that
 predicted convergence rates match experiments within 5%. [Evidence]
 This is the first polynomial-time convergence guarantee for
-networks with practical depth and width. [Remarkable result]
+networks with practical depth and width. [Main finding]
 ```
 
 ### What to Avoid

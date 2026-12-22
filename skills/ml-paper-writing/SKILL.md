@@ -1,7 +1,7 @@
 ---
 name: ml-paper-writing
 description: Write publication-ready ML/AI/security papers for NeurIPS, ICML, ICLR, ACL, AAAI, COLM (policy profiles also cover CCS/S&P and Nature-family journals). Use for drafting or revising abstracts, introductions, contribution lists, related work, background, method/system-model prose, threat models, RQ framing, experiment narratives, discussion, limitations, conclusions, claim calibration, venue-aware section structure, LaTeX templates, and camera-ready preparation; also for literature reviews and finding related work (routes to knows-literature backend). Do not use for figure/table rendering (paper-figure-generator / scientific-figure-making / results-analysis publication-tables reference), paragraph-level structural audit (claim-architecture-review), AI-pattern-only cleanup (writing-anti-ai), or rebuttal drafting (review-response).
-version: 1.0.3
+version: 1.0.4
 author: Orchestra Research
 license: MIT
 tags: [Academic Writing, NeurIPS, ICML, ICLR, ACL, AAAI, COLM, LaTeX, Paper Writing, Citations, Research]
@@ -695,14 +695,14 @@ The final paper follows this structure. Strictly control to **6 top-level number
 
 **Step 3: Write Abstract (5-Sentence Formula)**
 
-From Sebastian Farquhar (DeepMind):
+Adapted from Sebastian Farquhar (DeepMind), whose fifth sentence asks for the most remarkable number:
 
 ```
 1. What you achieved: "We introduce...", "We prove...", "We demonstrate..."
 2. Why this is hard and important
 3. How you do it (with specialist keywords for discoverability)
 4. What evidence you have
-5. Your most remarkable number/result
+5. Your main finding in one plain sentence (a number is optional)
 ```
 
 **Delete** generic openings like "Large language models have achieved remarkable success..."
