@@ -1,7 +1,7 @@
 ---
 name: writing-anti-ai
 description: This skill should be used when the user asks to "remove AI writing patterns", "humanize this text", "make this sound more natural", "remove AI-generated traces", "fix robotic writing", "polish this paragraph/section", or needs sentence-level cleanup of AI patterns in prose. Supports both English and Chinese. Based on Wikipedia's "Signs of AI writing" guide plus the local policy PROSE rules — detects and fixes inflated symbolism, promotional language, intensifiers, em-dash abuse, superficial -ing analyses, vague attributions, AI vocabulary, negative parallelisms, copula dodges, rhetorical self-answers, hyphenated compound modifiers coined once and never reused, causal connectives defaulting to ", so" instead of therefore/hence/thus/consequently, and excessive conjunctive phrases. Six explaining-register principles (policy PROSE.EXPLAINING_REGISTER) run first; they cannot exempt body colons or semicolons from the author’s hard bans. Academic cleanup preserves technical density and the author voice (policy/style-guide.md) — no casual "humanizer" tone. Also handles questions about statistical AI detectors (Pangram, GPTZero, Turnitin AI, "会不会被检测出来") — the skill separates reader-facing tells from detector-facing generation dynamics and never promises detector evasion. This is a LINE edit; one paragraph or section needs no whole-paper review first. If paragraph necessity, placement or cross-section redundancy is in question, use targeted claim-architecture-review before polishing the affected text; for drafting new content use ml-paper-writing.
-version: 1.8.0
+version: 1.8.1
 author: gaoruizhang
 license: MIT
 tags: [Writing, AI, Anti-AI, Humanizer]
@@ -587,6 +587,8 @@ For comprehensive pattern lists, see:
 > **Order inside this skill — six principles first.** 执行 `skills/writing-anti-ai/SKILL.md`「⚠️ 最高优先级：解释式语域六原则／执行顺序」的全部四步。
 
 > **Check structure within the requested scope.** 单段或单节改写不必先跑整篇 `claim-architecture-review` 或 `paper-self-review`。仅发现段落必要性、位置、跨节重复、论证主线问题，支撑放得太远、设计理由缺失，或术语先用后定义时，先定点调用 `claim-architecture-review`，解决该问题再润色相关文字；只有任务包含投稿质量检查时，才另按 `paper-self-review` 的 checklist 执行。整篇循环按 loop「准备／派发前确认结构」处理，不把完整结构审查设为每次线编的前提。
+
+> **整篇逐章改稿先做一次读者读法。** 任务覆盖整篇论文时（包括一章一章分开派发），即使只改一轮、不动论证结构，也先按 `skills/writing-anti-ai-loop/SKILL.md`「准备／读者台账」派一个全新子代理从头读一遍，稿子没变过就复用已有台账。章内能解决的问题交给对应章的改写者，要跨章解决的按上一条转诊，稿内答不了的列给作者。单段或单节不要求。
 
 > **📄 转诊说明（定点调用本 skill 时读这条）**
 > 逐节定点跑本 skill 是**合法用法**，不是流水线的错误入口。但本 skill 判不了跨节的事，遇到上述转诊点时，
