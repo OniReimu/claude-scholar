@@ -32,6 +32,10 @@ class GuardrailsTest(unittest.TestCase):
         body = '\\section{One}' + r'\textbf{word} \emph{word} ' * 200 + '\\section{Two}Short.' + '\\section{Three}Short.'
         self.assertEqual(self.scan(body)['errors'], [])
 
+    def test_lstinline_with_options(self):
+        report = self.scan(r'Run \lstinline[language=C]|a; b| and \lstinline{c; d} now; it works.')
+        self.assertEqual(len(self.hits(report, 'semicolon')), 1)
+
     def test_dotted_input_name_and_input_inside_a_macro(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

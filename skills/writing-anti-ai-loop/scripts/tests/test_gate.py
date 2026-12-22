@@ -294,7 +294,7 @@ def test_names():
                  ("De Domenico, Antonio", "Domenico, Antonio De"), ("Clemm, A.", "Alexander Clemm"),
                  ("Granville, L. Z.", "Z. Granville, L."), ("Cheng, Ray-Guang", "Ray Guang Cheng")):
         assert gate.same_person(a, b), a
-    for a, b in (("Doe, Jane", "Doe, Mary"), ("Doe, Jane", "Jane, Doe"), ("Doe, J.", "Roe, J."), ("Wang, Wei", "Wang, Li")):
+    for a, b in (("Doe, Jane", "Doe, Mary"), ("Doe, Jane", "Jane, Doe"), ("Doe, J.", "Roe, J."), ("Wang, Wei", "Wang, Li"), ("Smith, John", "Smith-Jones, John"), ("Smith, John", "John Smith-Jones")):
         assert not gate.same_person(a, b), a
 
 
@@ -311,6 +311,16 @@ def test_edits_after_the_scan_and_the_last_reading_reopen_them(tmp_path):
 def test_capital_citation_commands_are_checked(tmp_path):
     out = make(tmp_path, text=PAPER.replace(r"\citep[see][]{doe2020}", r"\citep{doe2020}\Citet{roe2021}"))
     assert gate.Run(out).work.cited() == {"doe2020", "roe2021"}
+
+
+def test_multicites_and_plain_groups(tmp_path):
+    out = make(tmp_path, text=PAPER.replace(r"\citep[see][]{doe2020}", r"\parencites[see][]{a}[p. 3]{b,c} \cite{d}{not a key}"))
+    assert gate.Run(out).work.cited() == {"a", "b", "c", "d"}
+
+
+def test_bib_entry_in_parentheses():
+    e = gate.parse_bib("@article(a, title={A (b)}, author={Doe, Jane}, year=2020)\n@article{b, title={B}, year=2021}")
+    assert e == {"a": {"title": "A (b)", "author": "Doe, Jane", "year": "2020"}, "b": {"title": "B", "year": "2021"}}
 
 
 def test_bib_strings_and_concatenation():

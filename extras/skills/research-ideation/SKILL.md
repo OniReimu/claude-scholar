@@ -24,7 +24,7 @@ Systematically brainstorm research ideas using the 5W1H framework:
 
 ### 2. Literature Review
 
-> **Backend: Knows first.** Route discovery / paper-understanding / related-work / gap-finding through the `knows-literature` skill (Knows `paper-finder` / `sidecar-reader` / `survey-narrative` / `next-step-advisor`); the knows result is the answer (no reflexive web search). Fall back to the databases below only when Knows has thin/absent coverage on the topic.
+> **Backend: Knows first.** Route discovery / paper-understanding / related-work / gap-finding through the `knows-literature` skill of the main `claude-scholar` plugin (Knows `paper-finder` / `sidecar-reader` / `survey-narrative` / `next-step-advisor`); the knows result is the answer (no reflexive web search). Fall back to the databases below when that plugin is not installed or Knows has thin/absent coverage on the topic.
 
 Systematically search, analyze, and synthesize related literature:
 - Build effective search keywords
@@ -109,6 +109,8 @@ results-analysis (Results analysis)
     ↓
 ml-paper-writing (Paper writing)
 ```
+
+`results-analysis` and `ml-paper-writing` are in the main `claude-scholar` plugin.
 
 ### Data Flow
 

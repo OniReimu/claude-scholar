@@ -109,8 +109,14 @@ class Paper:
         return next((c for c in self.chapters if not c.appendix and re.search(pattern, c.title, re.I)), None)
 
     def cited(self) -> set:
-        return {k.strip() for m in re.finditer(r"\\[a-zA-Z]*cite[a-zA-Z]*\*?\s*(?:\[[^\]]*\]\s*)*\{([^}]*)\}", self.text, re.I)
-                for k in m[1].split(",") if k.strip() not in ("", "*")}
+        """Keys of every citation command, multicites such as \\parencites[a]{x}[b]{y} included."""
+        opt = r"\s*(?:\[[^\]]*\]\s*)*"
+        keys = set()
+        for m in re.finditer(r"\\[a-z]*cite([a-z]*)\*?((?:" + opt + r"\{[^}]*\})+)", self.text, re.I):
+            groups = re.findall(opt + r"\{([^}]*)\}", m[2])
+            for g in groups if m[1].lower() == "s" else groups[:1]:
+                keys |= {k.strip() for k in g.split(",")}
+        return keys - {"", "*"}
 
     def prose(self) -> str:
         """Body after the abstract without headings and cross-reference keys, for first-use checks."""
@@ -499,7 +505,7 @@ def parse_bib(s: str) -> dict:
     out, strings = {}, {}
     for m in re.finditer(r"@string\s*[{(]\s*([\w-]+)\s*=\s*(?:\{((?:[^{}]|\{[^{}]*\})*)\}|\"([^\"]*)\")", s, re.I):
         strings[m[1].lower()] = m[2] or m[3] or ""
-    for m in re.finditer(r"@(\w+)\s*\{\s*([^,\s]+)\s*,", s):
+    for m in re.finditer(r"@(\w+)\s*[{(]\s*([^,\s]+)\s*,", s):
         if m[1].lower() in ("comment", "string", "preamble"):
             continue
         i, fields = m.end(), {}
@@ -517,7 +523,7 @@ def parse_bib(s: str) -> dict:
                         j += 2 if s[j] == "\\" else 1
                     value, i = value + s[i + 1:j], j + 1
                 else:
-                    v = re.compile(r"[^,}#\s]*").match(s, i)
+                    v = re.compile(r"[^,})#\s]*").match(s, i)
                     value, i = value + strings.get(v[0].lower(), v[0]), v.end()
                 more = re.compile(r"\s*#\s*").match(s, i)
                 if not more:
@@ -549,10 +555,13 @@ def same_person(a: str, b: str) -> bool:
     x, y = (letters(re.sub(r"[-.,~]", " ", untex(n))).split() for n in (a, b))
     if "".join(x) == "".join(y):
         return bool(x)
-    if "," in a and "," in b:       # both say which part is the family name
-        fa, fb = (set(letters(untex(n).split(",")[0].replace("-", " ")).split()) for n in (a, b))
-        if not {w for w in fa & fb if len(w) > 1}:
+    for name, own, other in ((a, x, y), (b, y, x)):      # the family name must be there in full on both sides
+        family = letters(untex(name).split(",")[0].replace("-", " ")).split() if "," in name else own[-1:]
+        if not {w for w in family if len(w) > 1} <= set(other):
             return False
+    if "," in a and "," in b and not set(letters(untex(a).split(",")[0].replace("-", " ")).split()) & set(
+            letters(untex(b).split(",")[0].replace("-", " ")).split()):
+        return False
     if len(x) > len(y):
         x, y = y, x
     left, shared = list(y), 0

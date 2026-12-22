@@ -94,6 +94,14 @@ def lexical(s: str) -> list[str]:
                 end = at + len(close)
             elif verb:
                 pos = i + verb.end()
+                if verb[0] == '\\lstinline' and s[pos:pos + 1] == '[':
+                    pos = s.find(']', pos) + 1 or len(s)
+                if verb[0] == '\\lstinline' and s[pos:pos + 1] == '{':
+                    marks[i:pos] = ['code'] * (pos - i)
+                    _, _, end = group(s, pos)
+                    marks[pos:end] = ['code'] * (end - pos)
+                    i = end
+                    continue
                 if pos >= len(s) or s[pos].isspace():
                     raise ValueError('无法解析 verb/lstinline 分隔符')
                 at = s.find(s[pos], pos + 1)
