@@ -78,7 +78,7 @@ This reduction in water loss demonstrates that less water leaves the covered tra
 
 - `PROSE.RULE_OF_THREE` 拥有**列举层**的同一集合重复（一组对象被列举两次）。本卡管命题层，那条管列举层；同一处可能两条都成立，修法以那条的「命名 + 引用」为准，不重复计数
 - `PROSE.ELEGANT_VARIATION` 管**术语层**换词（同一概念用不同名字），本卡管**命题层**复述（同一主张用不同句子）。一段文字可能同时犯两条
-- `PAPER.CONCLUSION_SINGLE_PARAGRAPH` 允许 Conclusion 复述全文主张，本卡不适用于 Abstract 与 Conclusion
+- `PAPER.CONCLUSION_SINGLE_PARAGRAPH` 允许 Conclusion 复述全文主张（但须另有摘要没有的含义、解读或后续方向），本卡不适用于 Abstract 与 Conclusion
 - `PROSE.PARAGRAPH_TOPIC_SENTENCE` 要求段首为 topic sentence；topic sentence 与段内展开不是复述，只有段**末**的同义回归才是
 - `PROSE.SUBSECTION_COMPLETENESS` 要求 subsection ≥2 段——删复述后不足 2 段的，补内容而不是把复述留着凑数
 - `EXP.EXPERIMENT_ROLE` 管**实验层**的冗余（一张不承担职责的表），本卡管**命题层**的文字复述。成本同源（页数），对象不同，可以同时发生

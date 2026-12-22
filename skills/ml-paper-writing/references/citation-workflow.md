@@ -220,6 +220,7 @@ def generate_citation_key(bibtex: str) -> str:
 Citation Manager - Verified citation workflow for ML papers.
 """
 
+import re
 import requests
 import time
 from typing import Optional, List, Dict, Tuple
@@ -316,7 +317,10 @@ class CitationManager:
                     allow_redirects=True
                 )
                 if resp.status_code == 200:
-                    return resp.text
+                    # Final .bib carries no page, volume or issue fields
+                    return re.sub(
+                        r',\s*(?:volume|number|issue|pages)\s*=\s*(?:\{[^{}]*\}|"[^"]*"|\w+)(?=\s*[,}])',
+                        '', resp.text, flags=re.IGNORECASE)
             except:
                 pass
 
@@ -386,8 +390,12 @@ def quick_cite(query: str) -> str:
     cm = CitationManager()
     return cm.cite(query)
 
-def batch_cite(queries: List[str], output_file: str = "references.bib"):
-    """Cite multiple papers and save to file."""
+def batch_cite(queries: List[str], output_file: str = "references.candidates.bib"):
+    """Cite multiple papers and save candidates to a new file.
+
+    Overwrites output_file: never point it at the paper's .bib. Check each entry
+    (right paper, published version if one exists), then merge by hand.
+    """
     cm = CitationManager()
     bibtex_entries = []
 
@@ -461,6 +469,9 @@ brown_2020_language
 
 ## Common Citation Formats
 
+- **Published version first.** Before adding an arXiv entry, check whether the paper has a conference or journal version (DBLP, OpenReview, the publisher's page). If it does, cite that version with its venue and year. Recheck remaining arXiv entries before submission. If a quote or number is cited, confirm it also appears in the published version.
+- **No page, volume or issue fields** in the final `.bib`, for every entry type, unless the venue's instructions require them. Use the fields to verify the paper, then leave them out. Keep the DOI.
+
 ### Conference Paper
 
 ```bibtex
@@ -470,7 +481,6 @@ brown_2020_language
             Uszkoreit, Jakob and Jones, Llion and Gomez, Aidan N and
             Kaiser, Lukasz and Polosukhin, Illia},
   booktitle = {Advances in Neural Information Processing Systems},
-  volume = {30},
   year = {2017},
   publisher = {Curran Associates, Inc.}
 }
@@ -483,24 +493,21 @@ brown_2020_language
   title = {Long Short-Term Memory},
   author = {Hochreiter, Sepp and Schmidhuber, J{\"u}rgen},
   journal = {Neural Computation},
-  volume = {9},
-  number = {8},
-  pages = {1735--1780},
   year = {1997},
   publisher = {MIT Press}
 }
 ```
 
-### arXiv Preprint
+### arXiv Preprint (no published version)
 
 ```bibtex
-@misc{brown_2020_language,
-  title = {Language Models are Few-Shot Learners},
-  author = {Brown, Tom and Mann, Benjamin and Ryder, Nick and others},
+@misc{kaplan_2020_scaling,
+  title = {Scaling Laws for Neural Language Models},
+  author = {Kaplan, Jared and McCandlish, Sam and Henighan, Tom and others},
   year = {2020},
-  eprint = {2005.14165},
+  eprint = {2001.08361},
   archiveprefix = {arXiv},
-  primaryclass = {cs.CL}
+  primaryclass = {cs.LG}
 }
 ```
 

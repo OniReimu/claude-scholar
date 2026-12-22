@@ -41,6 +41,10 @@ Caption 只负责说明**"这是什么"（what）**，保持简洁，不堆砌�
 
 即：实验图表的 caption ≠ 三要素全塞。把"配置"下沉到 threeparttable footnote，把"结论"上浮到正文，caption 只保留身份标识。
 
+### ML 会议的核心结果图表（例外）
+
+投 NeurIPS / ICML / ICLR / AAAI / COLM 等 ML 会议时，承载核心结论的结果图表写详细 caption：先说图表是什么，再给读懂它所需的条件，最后用一句话写出主要发现，让只扫图表的读者也能明白结论。发现的措辞和强度与正文一致，不写画图或计算步骤（`PROSE.DEVELOPER_VOICE` D6），完整配置仍放 footnote 或 Setup。消融和次要图表沿用上面的默认写法。
+
 ## Rationale
 
 非实验图的读者常先看图后读正文，self-contained caption 提升可读性。但实验图表若把 setup 和结论全塞进 caption，会让 caption 臃肿、与正文重复，且违反多数 venue 的紧凑排版习惯。threeparttable 让配置细节就近可查又不占正文，正文 / takeaway 负责解读，职责清晰。
@@ -51,7 +55,8 @@ Caption 只负责说明**"这是什么"（what）**，保持简洁，不堆砌�
 
 - **判断图类型**: 概念 / 系统 / 架构 / 流程 → 非实验图；results / ablation / benchmark 图表 → 实验图表
 - **非实验图**: caption 是否含 what/how/intent；是否只写一句空泛标识或"见正文"
-- **实验图表**: caption 是否过度堆砌 setup 与结论；setup 是否应下沉到 threeparttable footnote；结论是否应在正文 / takeaway
+- **ML 会议的核心结果图表**: 是否写了一句主要发现，且与正文一致；一行或半行 caption 不合格
+- **其他实验图表**: caption 是否过度堆砌 setup 与结论；setup 是否应下沉到 threeparttable footnote；结论是否应在正文 / takeaway
 
 ## Examples
 

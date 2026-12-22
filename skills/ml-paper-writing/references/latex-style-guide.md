@@ -217,15 +217,16 @@ Suitable for comparing security properties, feature coverage, and other binary a
 \renewcommand{\arraystretch}{1}
 \resizebox{\linewidth}{!}{
 \begin{threeparttable}
-\begin{tabular}{c|c|ccc|cc|cc}
+\begin{tabular}{ccccccccc}
 
-\midrule
+\toprule
 
  \multicolumn{1}{c}{}
  & \multicolumn{1}{c}{ \textbf{\makecell{Ownership}}}
  & \multicolumn{3}{c}{\textbf{Security}}
  & \multicolumn{2}{c}{\textbf{Privacy}}
  & \multicolumn{2}{c}{\textbf{Low Ov.}}  \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
 
  \multicolumn{1}{c}{} &  \cellcolor{yellow!15}\ding{172} & \cellcolor{yellow!15}\ding{173} & \cellcolor{yellow!15}\ding{174} & \cellcolor{yellow!15}\ding{175} & \cellcolor{yellow!15}\ding{176} &  \cellcolor{yellow!15}\ding{177} & \cellcolor{yellow!15}\ding{178} & \cellcolor{yellow!15}\ding{179}  \\
 
@@ -244,7 +245,7 @@ Suitable for comparing security properties, feature coverage, and other binary a
 
 \multicolumn{1}{c}{\textbf{Ours}}
 &\cellcolor{blue!10} \cmark & \cellcolor{blue!10} \cmark &\cellcolor{blue!10} \cmark & \cellcolor{blue!10} \cmark & \cellcolor{blue!10} \cmark & \cellcolor{blue!10} \cmark & \cellcolor{blue!10} \cmark & \cellcolor{blue!10} \cmark  \\
-\cmidrule{5-9}
+\bottomrule
 \end{tabular}
 \begin{tablenotes}
         \small

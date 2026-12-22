@@ -2,7 +2,7 @@
 name: results-analysis
 description: This skill should be used when the user asks to "analyze experimental results", "generate results section", "statistical analysis of experiments", "compare model performance", "create results visualization", or mentions connecting experimental data to paper writing. Provides comprehensive guidance for analyzing ML/AI experimental results and generating paper-ready content.
 tags: [Research, Analysis, Statistics, Visualization, Paper Writing]
-version: 0.1.2
+version: 0.1.3
 ---
 
 # Results Analysis for ML/AI Research
@@ -21,7 +21,7 @@ A systematic experimental results analysis workflow connecting experimental data
 | `FIG.ONE_FILE_ONE_FIGURE` | 1 文件 = 1 图 |
 | `FIG.VECTOR_FORMAT_REQUIRED` | 数据图用矢量格式（已弃用，交 `scientific-figure-making`，详见 L161） |
 | `FIG.COLORBLIND_SAFE_PALETTE` | 色盲安全配色（已弃用，交 `scientific-figure-making`，详见 L161） |
-| `FIG.SELF_CONTAINED_CAPTION` | Caption 自包含（实验图表仅 what）（已弃用为硬检查，保留为写作指引，交 `paper-self-review` 在 review 阶段执行） |
+| `FIG.SELF_CONTAINED_CAPTION` | Caption 自包含（实验图表仅 what；ML 会议的核心结果图表写详细 caption）（已弃用为硬检查，保留为写作指引，交 `paper-self-review` 在 review 阶段执行） |
 | `TABLE.BOOKTABS_FORMAT` | 使用 booktabs 格式 |
 | `TABLE.DIRECTION_INDICATORS` | 表头方向指示符 |
 | `EXP.ERROR_BARS_REQUIRED` | 实验需误差线 |
@@ -188,9 +188,10 @@ Systematically compare performance across different methods, ensuring fair compa
 1. **Ultra-wide 画布** — `figsize=(45, 12)`, 宽高比 3-4:1，避免标签拥挤
 2. **Dedicated legend panel** — 独立 subplot 放图例，数据区域保持干净
 3. **No x-tick labels** — 用 legend 代替 x 轴标签（当 x 轴是 method/condition 时）
-4. **Dynamic Y-axis** — `data.min() - margin` to `data.max() + margin`，突出差异
+4. **Dynamic Y-axis** — `data.min() - margin` to `data.max() + margin`，突出差异；上下限和刻度再取整（30、50、70，不用 30.3、71.1），用 `ax.set_yticks([...])` 手动设定
 5. **Hatching + edge** — `edgecolor='black'` + hatch patterns，保证灰度可读
 6. **Semantic color** — 蓝=ours, 绿=improvement, 红=baseline, 灰=neutral
+7. **Font** — 传 `font_family=("Arial", "Helvetica", "DejaVu Sans", "sans-serif")` 给 `FigureStyle`，它的默认首选是 DejaVu Sans；这样数据图与图示字体一致
 
 See `references/visualization-best-practices.md` and `skills/scientific-figure-making/references/design-theory.md` for additional details.
 

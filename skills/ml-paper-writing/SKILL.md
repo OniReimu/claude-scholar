@@ -1,7 +1,7 @@
 ---
 name: ml-paper-writing
 description: Write publication-ready ML/AI/security papers for NeurIPS, ICML, ICLR, ACL, AAAI, COLM (policy profiles also cover CCS/S&P and Nature-family journals). Use for drafting or revising abstracts, introductions, contribution lists, related work, background, method/system-model prose, threat models, RQ framing, experiment narratives, discussion, limitations, conclusions, claim calibration, venue-aware section structure, LaTeX templates, and camera-ready preparation; also for literature reviews and finding related work (routes to knows-literature backend). Do not use for figure/table rendering (paper-figure-generator / scientific-figure-making / results-analysis publication-tables reference), paragraph-level structural audit (claim-architecture-review), AI-pattern-only cleanup (writing-anti-ai), or rebuttal drafting (review-response).
-version: 1.0.4
+version: 1.1.0
 author: Orchestra Research
 license: MIT
 tags: [Academic Writing, NeurIPS, ICML, ICLR, ACL, AAAI, COLM, LaTeX, Paper Writing, Citations, Research]
@@ -32,7 +32,7 @@ Expert-level guidance for writing publication-ready papers targeting **NeurIPS, 
 | `FIG.ONE_FILE_ONE_FIGURE` | 1 文件 = 1 图 |
 | `FIG.VECTOR_FORMAT_REQUIRED` | 数据图用矢量格式（已弃用，交 `scientific-figure-making`） |
 | `FIG.COLORBLIND_SAFE_PALETTE` | 色盲安全配色（已弃用，交 `scientific-figure-making`） |
-| `FIG.SELF_CONTAINED_CAPTION` | Caption 自包含（实验图表仅 what）（已弃用为硬检查，保留为写作指引，交 `paper-self-review` 在 review 阶段执行） |
+| `FIG.SELF_CONTAINED_CAPTION` | Caption 自包含（实验图表仅 what；ML 会议的核心结果图表写详细 caption）（已弃用为硬检查，保留为写作指引，交 `paper-self-review` 在 review 阶段执行） |
 | `LATEX.EQ.DISPLAY_STYLE` | Display 公式用 equation 环境 |
 | `LATEX.VAR.LONG_TOKEN_USE_TEXT` | 长变量名用 \text{} |
 | `LATEX.NOTATION_CONSISTENCY` | 符号全文一致 |
@@ -665,8 +665,10 @@ The final paper follows this structure. Strictly control to **6 top-level number
 | 3 | System Model | Problem formulation, system architecture, workflow overview, threat model |
 | 4 | Our Approach | Technical method, algorithm/pseudocode, design decisions |
 | 5 | Experiments | Settings → Results → Discussion & Analysis (including limitations) |
-| 6 | Conclusion | Summary, key findings, future work |
+| 6 | Conclusion | Summary, key findings, what they mean beyond the abstract, future work |
 | — | Acknowledgments | Funding, collaborators (remove during anonymous review, restore for camera-ready) |
+
+**Related Work placement depends on the venue.** The table above is the default. For NeurIPS, ICML, ICLR, AAAI, COLM and similar ML conferences, place Related Work just before the Conclusion, so the introduction runs straight into the method: 1 Introduction, 2 Preliminaries / System Model (only if needed), then approach, experiments, Related Work, Conclusion. Keep it to 2–4 paragraphs, each opened by an inline topic heading. Move it back after the Introduction only when a reader cannot follow the method without it. The comparison table moves with it.
 
 **Section management rules:**
 - **Maximum 6 numbered sections** — do not proliferate top-level headings <!-- policy:PAPER.SECTION_HEADINGS_MAX_6 -->
@@ -720,9 +722,9 @@ Must include:
 
 > **⚠️ MANDATORY: Guardrail Checklist.** During all writing steps (5-10), actively avoid the prohibited patterns listed in `policy/guardrail-checklist.md`. This is a compact (~200 token) reference of 18 guardrail rules. Prevention during writing is cheaper than post-hoc fixing. <!-- policy:guardrail-checklist -->
 
-**Step 5: Write Background & Related Work (→ §2)**
+**Step 5: Write Background & Related Work (→ §2; at ML conferences, Related Work goes just before the Conclusion)**
 
-This section combines foundational knowledge and positioning against existing work.
+This section combines foundational knowledge and positioning against existing work. At an ML conference, split it: preliminaries stay before the method and Related Work follows "Related Work placement depends on the venue" above.
 
 **Structure:**
 
@@ -774,7 +776,7 @@ Best practices for the notation table:
 \vspace{5pt}
 \begin{threeparttable}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{c|l}
+\begin{tabular}{cl}
 \toprule
 \textbf{Symbol} & \multicolumn{1}{c}{\textbf{Meaning}} \\
 \midrule
@@ -1219,7 +1221,7 @@ Structure:
 
 Guidelines:
 - Do NOT introduce new information or results
-- Do NOT repeat the abstract verbatim — rephrase at a higher level
+- **Go beyond the abstract**: restate the key results briefly, then add at least one thing the abstract does not contain, such as an implication, an interpretation of why the result holds, or a concrete open direction. The added point must follow from evidence in the paper. A conclusion that only paraphrases the abstract fails
 - Keep concise: typically 0.5-0.75 column in two-column format
 - End on a forward-looking note
 
@@ -1268,9 +1270,16 @@ NeurIPS, ICML, and ICLR all require paper checklists. See `references/checklists
    - Use `writing-anti-ai` skill if needed for natural voice
    - Verify claim-evidence-figure alignment from Step 8a
    - Reader pass on the full draft: a fresh subagent reads it following `skills/claim-architecture-review/references/human-reader.md` and writes a new `reader-ledger.md`. Compare it with the Step 1b ledger: the draft should pay each expectation where the skeleton planned, in the same order. Report where it drifts. When the claims changed because the evidence pointed elsewhere (`PAPER.OUTCOME_LOGIC`), update the skeleton and rerun Step 1b on it instead of reporting the change as drift
+   - Appendix check: every appendix item the main text points to exists; numbers, names and symbols changed in the main text are changed in the appendix too; every appendix section has text introducing its floats; no page holds one small float and a large blank. Appendices over 5 pages open with a table of contents
+   - Layout check, last, once the content is final: read the compiled PDF page by page. Shorten a paragraph slightly when its last line holds only 1–3 words, without dropping a condition, number or claim. Pull back a paragraph whose last line spills alone onto the next page or column. Even out large gaps around floats by moving the float or adjusting `\vspace`, only where the venue's formatting policy allows it. Recompile and look again, because each fix shifts later pages
    - Check page limits, anonymization, supplementary materials <!-- policy:SUBMIT.PAGE_LIMIT_STRICT --> <!-- policy:ANON.DOUBLE_BLIND_ANONYMIZATION --> <!-- policy:SUBMIT.SECTION_NUMBERING_CONSISTENCY -->
 
-> **Both steps must pass before submission.** When used with the orchestrator, `markStage('self_review', 'done')` enforces this via `validateGates()`.
+3. **Step C — Release Check** (each time the paper is submitted or posted):
+   - The abstract in the submission form and on arXiv matches the final PDF, with LaTeX commands (`\citet{}`, `\emph{}`, method-name macros) removed and math and links displaying correctly
+   - arXiv publishes the full LaTeX source. Prepare the upload from a **copy** of the project: remove LaTeX comments, author-comment macros, unused figures, old `.tex`/`.bib` versions and rebuttal files, then compile the copy and compare its PDF with the original. The working source keeps its comments. Resolve every `[FABRICATED]` status comment before this step; never clear one by stripping it
+   - After acceptance, add the venue to the arXiv comments field
+
+> **Steps A and B must pass before submission.** When used with the orchestrator, `markStage('self_review', 'done')` enforces this via `validateGates()`.
 
 ---
 
@@ -1293,6 +1302,7 @@ This skill synthesizes writing philosophy from researchers who have published ex
 | **Jacob Steinhardt** (UC Berkeley) | Precision, consistent terminology | [Writing Tips](https://bounded-regret.ghost.io/) |
 | **Ethan Perez** (Anthropic) | Micro-level clarity tips | [Easy Paper Writing Tips](https://ethanperez.net/easy-paper-writing-tips/) |
 | **Andrej Karpathy** | Single contribution focus | Various lectures |
+| **Zhuang Liu** (Princeton) | Conclusion beyond the abstract, paragraph length, appendix, release and figure checks | [Writing Guide](https://github.com/zlab-princeton-internal/writing-guide), [Figure Guide](https://github.com/zlab-princeton-internal/figure-guide) (CC BY 4.0, adapted) |
 
 **For deeper dives into any of these, see:**
 - [references/writing-guide.md](references/writing-guide.md) - Full explanations with examples

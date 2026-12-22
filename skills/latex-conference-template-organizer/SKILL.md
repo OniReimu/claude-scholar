@@ -1,7 +1,7 @@
 ---
 name: latex-conference-template-organizer
 description: Organize messy conference LaTeX template .zip files into clean Overleaf-ready structure. Use when the user asks to "organize LaTeX template", "clean up .zip template", or "prepare Overleaf submission template".
-version: 0.1.0
+version: 0.1.1
 ---
 
 # LaTeX Conference Template Organizer
@@ -205,6 +205,7 @@ mkdir -p output/{text,figures,tables,styles}
 \maketitle
 
 %% Section content (imported from text/)
+%% ML conferences: move 02-related-work to just before 05-conclusion
 \input{text/01-introduction}
 \input{text/02-related-work}
 \input{text/03-method}
@@ -411,12 +412,13 @@ find /tmp/latex-template-temp -type f -name "*.bib" -exec cp {} output/ \;
 ```latex
 \begin{table}[h]
     \centering
-    \begin{tabular}{|c|c|}
-        \hline
+    % requires \usepackage{booktabs}
+    \begin{tabular}{cc}
+        \toprule
         Column 1 & Column 2 \\
-        \hline
+        \midrule
         Content 1 & Content 2 \\
-        \hline
+        \bottomrule
     \end{tabular}
     \caption{Table caption}
     \label{tab:your-label}

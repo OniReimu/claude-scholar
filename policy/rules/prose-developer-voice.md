@@ -78,7 +78,7 @@ D4 与 `PROSE.NO_INTERNAL_PROVENANCE` 第 5 类（schema 标识符）重叠，D7
 
 ### Caption（D6）
 
-图例说明**图里是什么**：显示的量、编码方式（颜色、阴影、误差棒代表什么）、样本。它不说图是怎么算出来的，也不说发现了什么：发现进正文（`EXP.TAKEAWAY_BOX`）。"We compute X for each run, average over seeds, and plot it" 改成 "Mean X over five seeds; shaded bands are 95% CIs."
+图例说明**图里是什么**：显示的量、编码方式（颜色、阴影、误差棒代表什么）、样本。它不说图是怎么算出来的，也不说发现了什么：发现进正文（`EXP.TAKEAWAY_BOX`）。ML 会议的核心结果图表例外，按 `FIG.SELF_CONTAINED_CAPTION` 加一句主要发现。"We compute X for each run, average over seeds, and plot it" 改成 "Mean X over five seeds; shaded bands are 95% CIs."
 
 ### 例外（必须放行）
 
@@ -145,4 +145,4 @@ and plot it with seaborn.}
 
 - `PROSE.NO_INTERNAL_PROVENANCE`：那张卡判 token 能不能出现，本卡判句子的主语与谓语是否落在研究对象上，并给出改写。两边可以同时命中同一句。
 - `PAPER.OUTCOME_LOGIC`：D7 的运行与调试叙事同时是过程流水账。那张卡决定这段时间顺序该不该出现；本卡给出删除后的对象层写法。
-- `EXP.TAKEAWAY_BOX`：caption 不写发现。D6 把操作步骤移出 caption 之后，不要用发现填补空位。
+- `EXP.TAKEAWAY_BOX`：caption 不写发现（ML 会议的核心结果图表除外，见 `FIG.SELF_CONTAINED_CAPTION`）。D6 把操作步骤移出 caption 之后，不要用发现填补空位。

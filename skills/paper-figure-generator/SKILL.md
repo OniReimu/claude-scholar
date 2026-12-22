@@ -11,7 +11,7 @@ description: |
   If the user is writing a paper and discusses a method/system/pipeline, proactively
   suggest generating a figure for it.
   Generates editable SVG academic figures using AutoFigure-Edit from method text descriptions.
-version: 0.2.2
+version: 0.3.0
 tags: [Research, Paper Writing, Figure Generation, Academic, SVG]
 ---
 
@@ -56,6 +56,7 @@ Spawn a **Planner subagent** (Opus, high thinking) to read the user's paper sect
 - **Groupings**: Which components belong together logically
 - **Input/Output**: What enters and exits the system
 - **Annotations**: Key formulas, dimensions, labels
+- **One core idea**: the sentence a reader should take from this figure. The main figure shows only the key steps that carry it; a full pipeline with every component goes in a later figure or the appendix
 
 Present the extracted structure to the user for confirmation before proceeding.
 
@@ -81,6 +82,7 @@ Spawn a **Critic subagent** (Opus, high thinking) to review the Planner's output
 - **Completeness**: Are all components, certificates, and phases represented?
 - **Design logic**: Are there conflicting visual dimensions? (e.g., two time axes)
 - **Consistency**: Do colors, labels, and annotations match across the diagram?
+- **One idea**: Can any component be removed without losing the core idea? If so, move it to a later figure
 
 If the Critic finds issues, it produces a corrected `method.txt`. If no issues, proceed with the Planner's version.
 
@@ -90,7 +92,7 @@ Create `figures/{topic-slug}/method.txt` with the method description from Step 1
 
 Hard constraint for `method.txt`: do not request an in-figure title (top heading text). Keep only component labels, arrows, and annotations. <!-- policy:FIG.NO_IN_FIGURE_TITLE -->
 
-**Style transfer** (opt-in): there is no built-in default reference image. `generate.sh` does style transfer only when the user passes `--reference_image_path path/to/style.png`. Without it, figures are generated from the method spec + the mandated font policy (Times New Roman) + AutoFigure-Edit's default style. See `references/styles.md`.
+**Style transfer** (opt-in): there is no built-in default reference image. `generate.sh` does style transfer only when the user passes `--reference_image_path path/to/style.png`. Without it, figures are generated from the method spec + the mandated font policy (Arial) + AutoFigure-Edit's default style. See `references/styles.md`.
 
 ### Step 3: Setup — Verify Dependencies
 

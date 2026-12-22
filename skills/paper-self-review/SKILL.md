@@ -1,7 +1,7 @@
 ---
 name: paper-self-review
 description: This skill should be used when the user asks to "review paper quality", "check paper completeness", "self-review before submission", "audit this draft", "run the submission checklist", or "is this paper ready to submit". Runs the systematic pre-submission quality checklist — abstract/intro/method/experiment completeness, figure and table conformance (booktabs, direction indicators, resizebox, dimension budget), math/notation consistency, citation checks, prose-rule sweep (PROSE.*), internal-provenance leaks, and venue compliance. Report-and-propose only. Do not use for paragraph-level structural editing (claim-architecture-review, which runs BEFORE this), prose rewriting (ml-paper-writing / writing-anti-ai), or reviewer-response drafting (review-response).
-version: 0.1.4
+version: 0.1.5
 ---
 
 # Paper Self-Review
@@ -49,6 +49,7 @@ Verify the logical coherence of the paper:
 Check the completeness and accuracy of citations:
 - Are all citations present in the references? <!-- policy:CITE.VERIFY_VIA_API -->
 - Does every concrete claim/quote have verifiable source support (quote → exact text + locator; paraphrase → matching span + page/§), with zero unresolved `[CLAIM NOT VERIFIED]` / `[QUOTE NOT VERIFIED]` markers? <!-- policy:CITE.CLAIM_SUPPORT_REQUIRED -->
+- Does every paper with a published version cite that version instead of arXiv, and are page, volume and issue fields left out unless the venue requires them?
 - Is the reference format consistent? <!-- policy:BIBTEX.CONSISTENT_CITATION_KEY_FORMAT -->
 - Are key related works cited?
 - Do citations accurately reflect the original content?
@@ -63,8 +64,10 @@ Evaluate the quality and effectiveness of figures and tables:
 - Do experiment subfigures avoid a lone subfigure on any row — 2 side-by-side (1×2) or a 4+ grid (2×2+)? <!-- policy:FIG.EXPERIMENT_SUBFIGURE_LAYOUT -->
 - Do heatmaps with long row/col names abbreviate in-figure, define full names in the caption, and stay single-column? <!-- policy:FIG.HEATMAP_LABEL_ABBREVIATION -->
 - If a research-gap teaser figure exists, is it single-column, placed before the system overview, and warranted (gap hard to convey in words)? Not every paper needs one. <!-- policy:FIG.RESEARCH_GAP_TEASER -->
-- Are captions self-contained — non-experiment figures cover what / how / intent, while experiment figures & tables carry only "what" (finding/takeaway goes to prose per `EXP.TAKEAWAY_BOX`, never the caption)? (rule deprecated as a hard check; retained as a writing guideline owned by this skill and `ml-paper-writing` at review time) <!-- policy:FIG.SELF_CONTAINED_CAPTION -->
-- Do tables use booktabs format? <!-- policy:TABLE.BOOKTABS_FORMAT -->
+- Are captions self-contained — non-experiment figures cover what / how / intent, while experiment figures & tables carry only "what" (finding/takeaway goes to prose per `EXP.TAKEAWAY_BOX`)? At ML conferences, the core result figures and tables instead have detailed captions that also state the main finding in one sentence. (rule deprecated as a hard check; retained as a writing guideline owned by this skill and `ml-paper-writing` at review time) <!-- policy:FIG.SELF_CONTAINED_CAPTION -->
+- Are axis limits and tick values round numbers (30, 50, 70 rather than 30.3, 71.1)?
+- Does each diagram express one core idea, in Arial, without the web-page look (all-caps labels, bold everywhere, gray text, gradients, shadows)?
+- Do tables use booktabs format, without vertical lines? <!-- policy:TABLE.BOOKTABS_FORMAT -->
 - Do table headers include direction indicators (↑/↓)? <!-- policy:TABLE.DIRECTION_INDICATORS -->
 - Are tables wrapped in `\resizebox` to fit the column width (or do they satisfy all natural-fit exemptions)? <!-- policy:TABLE.RESIZEBOX_COLUMN_FIT -->
 - Do comparison tables stay within the 3–4 dimension budget, single-column first, with an explicit reason for anything wider? <!-- policy:TABLE.DIMENSION_BUDGET -->
@@ -137,6 +140,9 @@ Check submission requirements:
 - Are top-level sections ≤ 6? <!-- policy:PAPER.SECTION_HEADINGS_MAX_6 -->
 - Is section numbering consistent? <!-- policy:SUBMIT.SECTION_NUMBERING_CONSISTENCY -->
 - Does the paper meet the page limit? <!-- policy:SUBMIT.PAGE_LIMIT_STRICT -->
+- Does the appendix hold together: every appendix item cited in the main text exists, changed numbers and names are synced, every section has text introducing its floats, and no page holds one small float and a large blank?
+- Is the layout clean in the compiled PDF: no paragraph ending in a line of 1–3 words, no last line alone on the next page or column, no large gaps around floats? Checked last, once the content is final.
+- For a submission or arXiv upload, is the release check done (`ml-paper-writing` Step 11, Step C: abstract in the form matches the PDF; source copy cleaned of comments and old files)?
 - Is double-blind anonymization correct? <!-- policy:ANON.DOUBLE_BLIND_ANONYMIZATION -->
 - Is there a Limitations section? <!-- policy:ETHICS.LIMITATIONS_SECTION_MANDATORY -->
 - Is every Limitations item a boundary of a finding? List the result each item bounds. First separate the bare-fact items, those that state a fact about the paper's own design, data or checks without saying why it matters ("the labels were checked by model review"): complete them with the concern and the impact, and never cut them. Of the rest, an item that names no bounded result explains the authors' effort ("due to limited compute we could not …") or defends against a critique with assertion instead of the paper's evidence ("one might argue …; however, X is widely used …"): rewrite it as the boundary it hides, or cut it, unless it is the only visible answer to a real reviewer comment. For each item that stays, mark where it states the concern (why it is discussed), the fact, and the impact on reading a result; an item with only the fact is unfinished. There is no minimum count. Check the reverse too: a result measured only at one scale, language or data type but stated generally is a missing boundary. <!-- policy:PAPER.LIMITATION_NECESSITY -->
@@ -176,7 +182,7 @@ Paper Quality Checklist:
 - [ ] Citations are complete and accurate <!-- policy:CITE.VERIFY_VIA_API -->
 - [ ] BibTeX key format is consistent <!-- policy:BIBTEX.CONSISTENT_CITATION_KEY_FORMAT -->
 - [ ] Cross-references use correct prefix: Fig.~\ref, Table~\ref, \S\ref, \eqref, \textbf{Appendix~\ref}, Algorithm~\ref, Listing~\ref <!-- policy:REF.CROSS_REFERENCE_STYLE -->
-- [ ] Conclusion is a single dense paragraph (no subsections) <!-- policy:PAPER.CONCLUSION_SINGLE_PARAGRAPH -->
+- [ ] Conclusion is a single dense paragraph (no subsections) and adds an implication, interpretation or direction the abstract does not contain <!-- policy:PAPER.CONCLUSION_SINGLE_PARAGRAPH -->
 - [ ] Figures follow `scientific-figure-making` conventions (font sizing, vector export, palette, captions)
 - [ ] Figure 1 exists and is a conceptual system overview (not an experiment plot)
 - [ ] Non-experimental figures (system/pipeline/architecture/threat-model/comparison) are generated via `paper-figure-generator` (AutoFigure-Edit) by default
@@ -210,6 +216,10 @@ Paper Quality Checklist:
 - [ ] Compute resources documented <!-- policy:REPRO.COMPUTE_RESOURCES_DOCUMENTED -->
 - [ ] Top-level sections ≤ 6 <!-- policy:PAPER.SECTION_HEADINGS_MAX_6 -->
 - [ ] Section numbering consistent <!-- policy:SUBMIT.SECTION_NUMBERING_CONSISTENCY -->
+- [ ] Related Work placement fits the venue (just before the Conclusion at ML conferences)
+- [ ] Paragraphs within the length targets of `policy/style-guide.md` §6.1b, or the exception noted
+- [ ] Appendix synced with the main text; no near-empty float pages
+- [ ] Layout and release checks done (submission or arXiv upload only)
 - [ ] Page limit met <!-- policy:SUBMIT.PAGE_LIMIT_STRICT -->
 - [ ] Double-blind anonymization correct <!-- policy:ANON.DOUBLE_BLIND_ANONYMIZATION -->
 - [ ] Limitations section present <!-- policy:ETHICS.LIMITATIONS_SECTION_MANDATORY -->

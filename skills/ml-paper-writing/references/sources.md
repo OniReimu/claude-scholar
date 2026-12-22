@@ -15,6 +15,7 @@ This document lists all authoritative sources used to build this skill, organize
 | **A Survival Guide to a PhD** | Andrej Karpathy | [Blog](http://karpathy.github.io/2016/09/07/phd/) | Paper structure recipe, contribution framing |
 | **Heuristics for Scientific Writing** | Zachary Lipton (CMU) | [Blog](https://www.approximatelycorrect.com/2018/01/29/heuristics-technical-scientific-writing-machine-learning-perspective/) | Word choice, section balance, intensifier warnings |
 | **Advice for Authors** | Jacob Steinhardt (UC Berkeley) | [Blog](https://jsteinhardt.stat.berkeley.edu/blog/advice-for-authors) | Precision over brevity, consistent terminology |
+| **Writing Guide** and **Figure & Table Guide** | Zhuang Liu (Princeton) | [Writing](https://github.com/zlab-princeton-internal/writing-guide), [Figures](https://github.com/zlab-princeton-internal/figure-guide) | Conclusion beyond the abstract, paragraph length, appendix and release checks, diagram and plot style. CC BY 4.0, adapted |
 | **Easy Paper Writing Tips** | Ethan Perez (Anthropic) | [Blog](https://ethanperez.net/easy-paper-writing-tips/) | Micro-level tips, apostrophe unfolding, clarity tricks |
 
 ### Foundational Scientific Writing

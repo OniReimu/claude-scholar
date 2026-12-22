@@ -24,7 +24,7 @@ lint_targets: "**/*.tex"
 
 ## Requirement
 
-所有 LaTeX 表格必须使用 `booktabs` 包（`\toprule`、`\midrule`、`\bottomrule`）。禁止使用 `\hline`。宽表格用 `\resizebox{\columnwidth}{!}{}` 或 `\resizebox{\textwidth}{!}{}` 包裹。最佳值加粗。
+所有 LaTeX 表格必须使用 `booktabs` 包（`\toprule`、`\midrule`、`\bottomrule`）。禁止使用 `\hline`，列格式里不写竖线（`|`），分组用 `\cmidrule(lr)` 或留白。宽表格用 `\resizebox{\columnwidth}{!}{}` 或 `\resizebox{\textwidth}{!}{}` 包裹。最佳值加粗。
 
 ## Rationale
 

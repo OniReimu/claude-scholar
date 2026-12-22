@@ -10,6 +10,7 @@
 
 ## News
 
+- **2026-12-22 (v1.47.0)**: 写作和作图规则吸收了 Zhuang Liu 的写作指南与作图指南。结论须给出摘要没有的内容；新增附录、版面和发布检查；加入段落长度目标；有正式发表版就不引 arXiv 版，参考文献不写页码和卷号；坐标轴刻度取整。投 ML 会议时，相关工作放在结论之前，核心结果图表写详细 caption。图示改用 Arial，一图一个核心想法，不用渐变和阴影。
 - **2026-12-22 (v1.46.2)**: `paper-self-review` 做完整审查时，人类读者读法从技巧提示改为检查清单里的一项。`ml-paper-writing` 的摘要公式最后一句改为一句话说清主要发现，数字可选。用 `writing-anti-ai` 整篇逐章改稿时，即使只改一轮，也先做一次读者读法。
 - **2026-11-26 (v1.46.0)**: 实验比较有了跑之前就定好的判定规则。`research-workspace-layout` 的实验记录模板写入了这套规则：`analysis-plan.md` 每条主张一个判定块，包含三档判定（支持、否定、存疑）、配对 bootstrap 的重采样单位、种子数和随机性来源，以及存疑之后复验可以用什么数据；`design.md` 增加公平比较块（基线调参预算、网格边缘、预算对等、测试集只用一次）；`results.md` 记录判定和「预测与实际」。新增 `scripts/prereg_check.py`：分析计划没有冻结、没填完或没提交时拒绝。`results-analysis` 增加 `references/comparison-integrity.md`，包含理由、bootstrap 示例和审查判定的六条清单。
 - **2026-11-21 (v1.45.5)**: 对照句加了人工扫描清单和两条定位正则。`writing-anti-ai`、guardrail checklist 和 `PROSE.NEGATION_CONTRAST` 列出正则看不到的对照写法（任意动词后的 `, not Y`、`is about X, not Y`、`does not … but`、制造陪衬的副词、先否定再给正面说法的两句结构），并附一条 rebuttal 反例：审稿人的请求不算点名引用的既有主张，rebuttal 只写做了什么。`PROSE.NEGATION_CONTRAST` 现在定位 `unlike` / `in contrast` / `as opposed to`、句首 `Whereas` 和「否定动词 + `, but`」；句中 `, whereas` 连接两条事实是分号规则推荐的改法，不报。`not only X but also Y` 改由 `PROSE.NEGATIVE_PARALLELISM` 逐处报，取代 8 月「每篇不超过两次」的限频。
@@ -706,6 +707,7 @@ MIT 许可证
 - **[everything-claude-code](https://github.com/anthropics/everything-claude-code)** - Claude Code CLI 的综合资源
 - **[AI-research-SKILLs](https://github.com/zechenzhangAGI/AI-research-SKILLs)** - 研究导向的技能和配置
 - **[zk-skills](https://github.com/zksecurity/zk-skills)**（MIT，zkSecurity）- ZK 电路安全技能；`circom-auditor` 通过 `vendor/zk-skills` submodule 引入
+- **[Writing Guide](https://github.com/zlab-princeton-internal/writing-guide)** 和 **[Figure & Table Guide](https://github.com/zlab-princeton-internal/figure-guide)**（CC BY 4.0，Zhuang Liu）- 部分写作、版面、发布和作图检查改编自这两份指南
 
 这些项目为 Claude Scholar 的研究导向功能提供了宝贵的见解和基础。
 

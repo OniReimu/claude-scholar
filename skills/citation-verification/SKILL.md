@@ -2,7 +2,7 @@
 name: citation-verification
 description: This skill provides reference guidance for citation verification in academic writing. Use when the user asks to "verify citations/references", "check whether these papers are real", "audit the .bib file", "check the claims match the cited sources", "find fake/hallucinated citations", or mentions retraction checks, BibTeX key hygiene, or per-claim support verification (CITE.CLAIM_SUPPORT_REQUIRED with verbatim spans + locators). Covers the multi-layer pipeline (format → API existence → metadata match → claim-level content support). Do not use for literature discovery or related-work drafting (knows-literature / ml-paper-writing) — this skill verifies citations that already exist in the draft.
 tags: [Research, Academic, Citation, Reference]
-version: 0.1.0
+version: 0.1.1
 ---
 
 # Citation Verification Reference Guide
@@ -106,7 +106,9 @@ Google Scholar to verify existence
     ↓
 Confirm paper details
     ↓
-Get BibTeX
+Look for a published version (use it instead of arXiv)
+    ↓
+Get BibTeX (drop pages, volume, issue)
     ↓
 (If citing a specific claim) Verify the claim
     ↓
@@ -167,7 +169,7 @@ Step 5: Add to bibliography
 **If information doesn't match**:
 
 1. **Confirm the source** - Did you find the correct paper?
-2. **Check versions** - Preprint vs. published version
+2. **Check versions** - Preprint vs. published version. When a conference or journal version exists, cite it instead of the arXiv version, and confirm that any cited quote or number is in it
 3. **Update information** - Use the most accurate version
 4. **Record discrepancies** - Note the reason for differences
 

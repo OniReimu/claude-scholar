@@ -462,6 +462,8 @@ Before submitting, verify:
 - [ ] Methods start by page 2-3
 - [ ] 2-4 contribution bullets included
 - [ ] Limitations section present
+- [ ] Conclusion adds an implication, interpretation or open direction the abstract does not contain
+- [ ] Most paragraphs make one point in 5–8 single-column lines (at most about 14 in double-column); none under 3 lines
 
 **Writing**:
 - [ ] Consistent terminology throughout

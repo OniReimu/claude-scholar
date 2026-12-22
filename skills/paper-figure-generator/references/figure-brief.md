@@ -9,7 +9,7 @@ Use this brief to make figure generation repeatable and reviewable. Save it as:
 ## Goal
 
 - Paper section: (e.g., Figure 1 / System Model / Method Overview)
-- Reader takeaway (one sentence):
+- Core idea the reader takes away (one sentence, one idea per figure):
 
 ## Layout
 
@@ -47,7 +47,7 @@ List directed edges in a machine-readable way:
 ## Style
 
 - Reference image path (optional): (used for style transfer)
-- Notes: (e.g., "clean minimal", "NeurIPS 2025 gradient", "colorblind-safe")
+- Notes: (e.g., "clean minimal", "soft color blocks", "colorblind-safe")
 
 ## Constraints
 

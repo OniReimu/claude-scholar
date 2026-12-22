@@ -642,6 +642,7 @@ The content structure, number of components, and layout may differ freely.
 Only the visual style should be consistent.
 
 The goal is that the figure looks like it was drawn by the same illustrator using the same visual design language as the reference figure.
+These points take precedence over the reference style: express one core idea with only the key steps that carry it; Arial text in sentence case; pure black text; no gradients, no shadows, no all-caps labels.
 Hard constraint: Do NOT add any overall title/top heading text inside the figure.
 
 Below is the method section of the paper:
@@ -653,7 +654,8 @@ Below is the method section of the paper:
 
 {method_text}
 
-The figure should be engaging and using academic journal style with cute characters.
+The figure should use a clean academic journal style and express one core idea, showing only the key steps that carry it.
+Style: Arial text in sentence case, pure black text and thin black borders, thin short black arrows, solid light fills, simple icons. No gradients, no shadows, no all-caps labels, no gray text, bold only for a few words.
 Hard constraint: Do NOT add any overall title/top heading text inside the figure."""
 
     print(f"发送请求到: {base_url}")
@@ -1512,7 +1514,7 @@ CRITICAL DIMENSION REQUIREMENT:
   - Set width="{figure_width}" height="{figure_height}"
 - DO NOT scale or resize the SVG
 - DO NOT include any global figure title or top heading text in the SVG
-- FONTS: every <text>/<tspan> MUST use Times New Roman — set font-family="'Times New Roman', Times, serif". Upright is the default; italic (font-style="italic") is allowed for emphasis or variable-style tokens where appropriate. Do NOT use sans-serif fonts (Helvetica/Arial).
+- FONTS: every <text>/<tspan> MUST use Arial — set font-family="Arial, Helvetica, sans-serif". Upright is the default; italic (font-style="italic") is allowed for emphasis or variable-style tokens where appropriate. Do NOT use serif fonts (Times New Roman).
 """
 
     if placeholder_mode == "box":
@@ -1542,7 +1544,7 @@ Your SVG placeholders MUST match this exact style:
 Example placeholder structure:
 <g id="AF01">
   <rect x="100" y="50" width="80" height="80" fill="#808080" stroke="black" stroke-width="2"/>
-  <text x="140" y="90" text-anchor="middle" dominant-baseline="middle" fill="white" font-size="14" font-family="'Times New Roman', Times, serif">&lt;AF&gt;01</text>
+  <text x="140" y="90" text-anchor="middle" dominant-baseline="middle" fill="white" font-size="14" font-family="Arial, Helvetica, sans-serif">&lt;AF&gt;01</text>
 </g>
 
 Please output ONLY the SVG code, starting with <svg and ending with </svg>. Do not include any explanation or markdown formatting."""
@@ -1581,7 +1583,7 @@ Please output ONLY the SVG code, starting with <svg and ending with </svg>. Do n
         provider=provider,
     )
 
-    # 统一字体为 Times New Roman（正体/斜体均可）
+    # 统一字体为 Arial（正体/斜体均可）
     svg_code = normalize_svg_fonts(svg_code)
 
     output_path = Path(output_path)
@@ -1596,15 +1598,15 @@ Please output ONLY the SVG code, starting with <svg and ending with </svg>. Do n
 
 _FONT_NORMALIZE_STYLE = (
     '<style>/* af-font-normalize */'
-    "text,tspan{font-family:'Times New Roman',Times,serif !important;}</style>"
+    "text,tspan{font-family:Arial,Helvetica,sans-serif !important;}</style>"
 )
 
 
 def normalize_svg_fonts(svg_code: str) -> str:
-    """强制所有文本使用 Times New Roman（衬线体），正体与斜体均可。
+    """强制所有文本使用 Arial（无衬线体），正体与斜体均可。
 
     在 <svg> 开标签后注入一条 !important 的 <style> 规则，统一 font-family 到
-    Times New Roman，覆盖生成/占位文本上可能缺失或不一致的 font-family。不约束
+    Arial，覆盖生成/占位文本上可能缺失或不一致的 font-family。不约束
     font-style，因此元素上显式的 font-style="italic" 得以保留（允许斜体）。
     幂等：已注入则跳过。
     """
@@ -2040,7 +2042,7 @@ def replace_icons_in_svg(
             svg_content = svg_content.replace('</svg>', f'  {image_tag}\n</svg>')
             print(f"  {label}: 追加到 SVG at ({x1:.1f}, {y1:.1f}) (未找到匹配的占位符)")
 
-    # 统一字体为 Times New Roman（最终产物兜底，覆盖 optimize 步骤可能引入的字体）
+    # 统一字体为 Arial（最终产物兜底，覆盖 optimize 步骤可能引入的字体）
     svg_content = normalize_svg_fonts(svg_content)
 
     output_path = Path(output_path)
