@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static checks for skills/ and for anything the repository publishes.
+"""Static checks for skills/, extras/skills/ and for anything the repository publishes.
 
 Run by .github/workflows/skills-validate.yml on every push and pull request.
 
@@ -25,7 +25,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS = ROOT / "skills"
+SKILLS = [ROOT / "skills", ROOT / "extras" / "skills"]
 
 # Directories whose contents this repository does not author.
 EXCLUDED = {".git", "vendor", "node_modules", ".venv", "temp", "plan"}
@@ -139,10 +139,11 @@ def check_secrets():
 
 
 def main():
-    if not SKILLS.is_dir():
-        print(f"skills/ not found at {SKILLS}", file=sys.stderr)
-        return 1
-    skills = sorted(p for p in SKILLS.iterdir() if p.is_dir())
+    for root in SKILLS:
+        if not root.is_dir():
+            print(f"skills not found at {root}", file=sys.stderr)
+            return 1
+    skills = sorted(p for root in SKILLS for p in root.iterdir() if p.is_dir())
     for skill in skills:
         check_skill(skill)
     check_secrets()

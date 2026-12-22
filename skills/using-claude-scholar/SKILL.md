@@ -133,10 +133,11 @@ For every user message, scan the available skills list.
 
 If the runtime already provided a skills list, do NOT treat the hardcoded list below as exhaustive.
 
-**Full skill catalog**: See `references/skill-catalog.md` for the complete skill list with trigger conditions, organized by category (Research & Analysis, Paper Writing & Publication, Development, Security Audit, Plugin Development, Tools & Utilities, Web Design, System).
+**Full skill catalog**: See `references/skill-catalog.md` for the complete skill list with trigger conditions, organized by category (Research & Analysis, Paper Writing & Publication, Development, Tools & Utilities, System, and the optional claude-scholar-extras plugin).
 
 **Domain routing shortcuts** (high-recall triggers that are easy to miss in a generic scan):
-- Any `.circom` file, Circom template, or ZK-circuit soundness/under-constrained question → `circom-auditor` (not `code-review-excellence`, not `bug-detective`).
+- Any `.circom` file, Circom template, or ZK-circuit soundness/under-constrained question → `circom-auditor`, in the optional `claude-scholar-extras` plugin. If it is not installed, say so and give the install command.
+- A whole existing draft to revise ("改这篇，投哪里") → `writing-anti-ai-loop`.
 
 ### Step 2: Decide
 
@@ -162,7 +163,7 @@ If you catch yourself thinking any of these, **STOP** and re-evaluate:
 
 | Thought | Reality |
 |---------|---------|
-| "No skill applies here" | Re-read the list. `daily-coding` alone covers most coding tasks. |
+| "No skill applies here" | Re-read the list before you conclude that. |
 | "I can handle this without skills" | Skills contain project-specific conventions beyond your training data. |
 | "This is too simple" | Even simple tasks benefit from checklists. |
 | "I already know this" | Your training data doesn't include this project's specific patterns. |
@@ -174,10 +175,10 @@ If you catch yourself thinking any of these, **STOP** and re-evaluate:
 
 When a task requires delegation, use specialized agents.
 
-**Full agent catalog**: See `references/agent-catalog.md` for the complete 14-agent list with auto-invocation rules.
+**Full agent catalog**: See `references/agent-catalog.md` for the complete agent list with auto-invocation rules.
 
 **Quick reference:**
-- **Research:** literature-reviewer, data-analyst, rebuttal-writer, paper-miner, kaggle-miner
+- **Research:** literature-reviewer, data-analyst, rebuttal-writer, paper-miner
 - **Development:** architect, build-error-resolver, code-reviewer, refactor-cleaner, tdd-guide, bug-analyzer, dev-planner
 - **Design:** ui-sketcher, story-generator
 

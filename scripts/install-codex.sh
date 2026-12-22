@@ -2,7 +2,8 @@
 # Claude Scholar — Codex Installation Script
 # Creates symlinks for native skill discovery
 #
-# Usage: ./scripts/install-codex.sh [--repo-path /path/to/claude-scholar]
+# Usage: ./scripts/install-codex.sh [--repo-path /path/to/claude-scholar] [--extras]
+#   --extras  also link the optional skills in extras/skills
 
 set -euo pipefail
 
@@ -20,14 +21,19 @@ error() { echo -e "${RED}[ERROR]${NC} $*"; exit 1; }
 
 # Determine repo path
 REPO_PATH=""
+EXTRAS=false
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --repo-path)
       REPO_PATH="$2"
       shift 2
       ;;
+    --extras)
+      EXTRAS=true
+      shift
+      ;;
     *)
-      error "Unknown option: $1. Usage: $0 [--repo-path /path/to/claude-scholar]"
+      error "Unknown option: $1. Usage: $0 [--repo-path /path/to/claude-scholar] [--extras]"
       ;;
   esac
 done
@@ -61,28 +67,33 @@ echo ""
 # directory of skills is a shape Codex already recurses into; `claude-scholar/`
 # has the same shape. Linking both costs one symlink and removes the guess.
 SKILLS_TARGETS=("$HOME/.agents/skills/claude-scholar" "$HOME/.codex/skills/claude-scholar")
+if $EXTRAS; then
+  SKILLS_TARGETS+=("$HOME/.agents/skills/claude-scholar-extras" "$HOME/.codex/skills/claude-scholar-extras")
+fi
 
 info "Creating skills symlinks..."
 
 for SKILLS_TARGET in "${SKILLS_TARGETS[@]}"; do
   mkdir -p "$(dirname "$SKILLS_TARGET")"
+  SOURCE="$REPO_PATH/skills"
+  [[ "$SKILLS_TARGET" == *-extras ]] && SOURCE="$REPO_PATH/extras/skills"
 
   if [[ -L "$SKILLS_TARGET" ]]; then
     EXISTING_TARGET="$(readlink "$SKILLS_TARGET")"
-    if [[ "$EXISTING_TARGET" == "$REPO_PATH/skills" ]]; then
+    if [[ "$EXISTING_TARGET" == "$SOURCE" ]]; then
       ok "Symlink already correct: $SKILLS_TARGET"
     else
       warn "Symlink exists but points to: $EXISTING_TARGET"
-      warn "Updating to: $REPO_PATH/skills"
+      warn "Updating to: $SOURCE"
       rm "$SKILLS_TARGET"
-      ln -s "$REPO_PATH/skills" "$SKILLS_TARGET"
+      ln -s "$SOURCE" "$SKILLS_TARGET"
       ok "Symlink updated: $SKILLS_TARGET"
     fi
   elif [[ -e "$SKILLS_TARGET" ]]; then
     error "$SKILLS_TARGET exists but is not a symlink. Remove it manually and re-run."
   else
-    ln -s "$REPO_PATH/skills" "$SKILLS_TARGET"
-    ok "Symlink created: $SKILLS_TARGET → $REPO_PATH/skills"
+    ln -s "$SOURCE" "$SKILLS_TARGET"
+    ok "Symlink created: $SKILLS_TARGET → $SOURCE"
   fi
 done
 

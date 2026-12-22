@@ -12,6 +12,7 @@ on:
     paths:
       - 'policy/**'
       - 'skills/**'
+      - 'extras/**'
       - 'commands/**'
       - 'agents/**'
       - '.claude-plugin/**'
@@ -20,6 +21,7 @@ on:
     paths:
       - 'policy/**'
       - 'skills/**'
+      - 'extras/**'
       - 'commands/**'
       - 'agents/**'
       - '.claude-plugin/**'
@@ -92,6 +94,9 @@ jobs:
           pv=$(grep -m1 '"version"' .claude-plugin/plugin.json | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
           mv=$(grep -m1 '"version"' .claude-plugin/marketplace.json | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
           echo "plugin.json=$pv  marketplace.json=$mv"
+          ev=$(grep -m1 '"version"' extras/.claude-plugin/plugin.json | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
+          em=$(grep '"version"' .claude-plugin/marketplace.json | sed -n 2p | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
+          [ "$ev" = "$em" ] || { echo "::error::version mismatch for extras ($ev, $em)"; exit 1; }
           [ "$pv" = "$mv" ] || { echo "::error::version mismatch between plugin.json ($pv) and marketplace.json ($mv)"; exit 1; }
 
       - name: Rule accuracy over the annotated corpus (both engines)

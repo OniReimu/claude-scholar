@@ -399,7 +399,7 @@ pass "Profile validation complete"
 section "8. Integration Markers"
 
 # Collect all markers once (fast: single grep pass)
-all_markers=$(grep -roh 'policy:[A-Z][A-Z._0-9]*' "$PROJECT_DIR/skills/" "$PROJECT_DIR/commands/" 2>/dev/null | sort -u || true)
+all_markers=$(grep -roh 'policy:[A-Z][A-Z._0-9]*' "$PROJECT_DIR/skills/" "$PROJECT_DIR/commands/" "$PROJECT_DIR/extras/" 2>/dev/null | sort -u || true)
 
 # Build set of valid rule IDs
 all_rule_ids=""
@@ -448,7 +448,7 @@ for id in $deprecated_ids; do
       warn "Deprecated rule $id cited without a successor note → ${rel%%:*}:$(echo "$rel" | cut -d: -f2)"
       ((dep_flagged++)) || true
     fi
-  done < <(grep -rn "policy:$id" "$PROJECT_DIR/skills/" "$PROJECT_DIR/commands/" 2>/dev/null || true)
+  done < <(grep -rn "policy:$id" "$PROJECT_DIR/skills/" "$PROJECT_DIR/commands/" "$PROJECT_DIR/extras/" 2>/dev/null || true)
 done
 
 if [[ -z "$deprecated_ids" ]]; then
@@ -531,7 +531,7 @@ pass "Orphan detection complete"
 section "9b. Doc-Enforced Rules Have an Execution Block"
 
 doc_unbacked=0
-for skill_md in "$PROJECT_DIR"/skills/*/SKILL.md; do
+for skill_md in "$PROJECT_DIR"/skills/*/SKILL.md "$PROJECT_DIR"/extras/skills/*/SKILL.md; do
   [[ -f "$skill_md" ]] || continue
   # Opt-in. A "## Policy Rules" table is sometimes a checklist the skill works
   # through and sometimes a catalogue it merely indexes — using-claude-scholar

@@ -10,6 +10,7 @@
 
 ## News
 
+- **2026-12-22 (v2.0.0)**: 拆成两个插件。主插件保留 23 个科研和论文写作技能，其余 32 个移到可选的 `claude-scholar-extras`，依赖它们的 9 个 `/obsidian-*` 命令和 3 个代理一起搬。没有删除任何内容。用得到的话运行 `claude plugin install claude-scholar-extras@claude-scholar`；Codex 用 `--extras` 重跑安装脚本。
 - **2026-12-22 (v1.48.0)**: 整篇改稿改为固定流程，由脚本把关：通读、改结构、逐章串行各一遍、清理过度防守和内部信息、核对参考文献、最后通读。多轮打分移到参考文件，点名才用。参考文献的全部作者、标题、年份、venue、DOI 与 Crossref 和 arXiv 记录逐项比对。符号表只要求期刊，放附录。限制可以用论文已写的部署场景来解释。标点扫描不再因 `\citep[..][..]{}`、带点的文件名或长论文中断。
 - **2026-12-22 (v1.47.0)**: 写作和作图规则吸收了 Zhuang Liu 的写作指南与作图指南。结论须给出摘要没有的内容；新增附录、版面和发布检查；加入段落长度目标；有正式发表版就不引 arXiv 版，参考文献不写页码和卷号；坐标轴刻度取整。投 ML 会议时，相关工作放在结论之前，核心结果图表写详细 caption。图示改用 Arial，一图一个核心想法，不用渐变和阴影。
 - **2026-12-22 (v1.46.2)**: `paper-self-review` 做完整审查时，人类读者读法从技巧提示改为检查清单里的一项。`ml-paper-writing` 的摘要公式最后一句改为一句话说清主要发现，数字可选。用 `writing-anti-ai` 整篇逐章改稿时，即使只改一轮，也先做一次读者读法。
@@ -123,7 +124,7 @@ Claude Scholar 是一个面向 Claude Code CLI 的个人配置系统，提供丰
 
 系统化的研究启动，包含想法生成和文献综述：
 
-**工具**: `research-ideation` skill + `literature-reviewer` agent
+**工具**: `research-ideation` skill（extras）+ `literature-reviewer` agent
 
 **流程**:
 - **5W1H 头脑风暴**: What, Why, Who, When, Where, How → 结构化思维框架
@@ -137,12 +138,12 @@ Claude Scholar 是一个面向 Claude Code CLI 的个人配置系统，提供丰
 
 可维护的 ML 项目结构，用于实验代码：
 
-**工具**: `architecture-design` skill + `code-reviewer` agent + `git-workflow` skill
+**工具**: `architecture-design` skill（extras）+ `code-reviewer` agent + `git-workflow` skill
 
 **流程**:
 - **结构**: Factory & Registry 模式 → 配置驱动模型（仅 `cfg` 参数）→ 由 `rules/coding-style.md` 强制执行
 - **代码风格**: 200-400 行文件 → 需要类型提示 → 配置使用 `@dataclass(frozen=True)` → 最多 3 层嵌套
-- **调试** (`bug-detective`): Python/Bash/JS 的错误模式匹配 → 堆栈跟踪分析 → 反模式识别
+- **调试** (`bug-detective`，extras): Python/Bash/JS 的错误模式匹配 → 堆栈跟踪分析 → 反模式识别
 - **Git**: Conventional Commits (`feat/scope: message`) → 分支策略（master/develop/feature）→ 使用 `--no-ff` 合并
 
 **命令**: `/plan`, `/commit`, `/code-review`, `/tdd`
@@ -250,7 +251,7 @@ Claude Scholar 是一个面向 Claude Code CLI 的个人配置系统，提供丰
 两个专门的挖掘代理持续提取知识以改进技能：
 
 - **paper-miner** (agent): 分析研究论文（PDF/DOCX/arXiv 链接）→ 提取写作模式、结构见解、会议要求、审稿意见回复策略 → 使用分类条目更新 `ml-paper-writing/references/knowledge/`（structure.md、writing-techniques.md、submission-guides.md、review-response.md）
-- **kaggle-miner** (agent): 研究获胜的 Kaggle 竞赛解决方案 → 提取竞赛简介、前排方案详细技术分析、代码模板、最佳实践 → 更新 `kaggle-learner` skill 的知识库（`references/knowledge/[domain]/` 目录，按 NLP/CV/Time Series/Tabular/Multimodal 分类）
+- **kaggle-miner** (agent，extras): 研究获胜的 Kaggle 竞赛解决方案 → 提取竞赛简介、前排方案详细技术分析、代码模板、最佳实践 → 更新 `kaggle-learner` skill 的知识库（`references/knowledge/[domain]/` 目录，按 NLP/CV/Time Series/Tabular/Multimodal 分类）
 
 **知识反馈循环**: 每篇分析的论文或解决方案都会丰富知识库，创建一个随您研究进化的自我改进系统。
 
@@ -262,7 +263,7 @@ Claude Scholar 是一个面向 Claude Code CLI 的个人配置系统，提供丰
 skill-development → skill-quality-reviewer → skill-improver
 ```
 
-1. **开发** (`skill-development`): 创建具有正确 YAML frontmatter 的技能 → 清晰的描述和触发短语 → 渐进式披露（精简的 SKILL.md，详细信息在 `references/`）
+1. **开发** (`skill-development`，extras): 创建具有正确 YAML frontmatter 的技能 → 清晰的描述和触发短语 → 渐进式披露（精简的 SKILL.md，详细信息在 `references/`）
 2. **审查** (`skill-quality-reviewer`): 4 维质量评估 → 描述质量（25%）、内容组织（30%）、写作风格（20%）、结构完整性（25%）→ 生成优先修复的改进计划
 3. **改进** (`skill-improver`): 合并建议更改 → 更新文档 → 根据反馈迭代 → 自动读取并应用改进计划
 
@@ -281,7 +282,7 @@ claude-scholar/
 │   ├── stop-summary.js          # 会话停止 - 快速状态检查、临时文件检测
 │   └── security-guard.js        # 文件操作的安全验证
 │
-├── skills/              # 35 个专业技能（领域知识 + 工作流）
+├── skills/              # 23 个专业技能（领域知识 + 工作流）
 │   ├── ml-paper-writing/        # 完整论文写作：NeurIPS, ICML, ICLR, ACL, AAAI, COLM
 │   │   └── references/
 │   │       └── knowledge/        # 从成功论文中提取的模式
@@ -290,7 +291,6 @@ claude-scholar/
 │   │       ├── submission-guides.md   # 会议要求（页数限制等）
 │   │       └── review-response.md     # 审稿意见回复策略
 │   │
-│   ├── research-ideation/        # 研究启动：5W1H、文献综述、Gap 分析
 │   │   └── references/
 │   │       ├── 5w1h-framework.md           # 系统化思维工具
 │   │       ├── gap-analysis-guide.md       # 5 种研究 Gap 类型
@@ -328,15 +328,7 @@ claude-scholar/
 │   │       ├── patterns-english.md    # 要移除的英文 AI 模式
 │   │       └── patterns-chinese.md     # 要移除的中文 AI 模式
 │   │
-│   ├── architecture-design/     # ML 项目模式：Factory、Registry、配置驱动
 │   ├── git-workflow/            # Git 纪律：Conventional Commits、分支
-│   ├── bug-detective/           # 调试：Python、Bash、JS/TS 错误模式
-│   ├── code-review-excellence/  # 代码审查：安全性、性能、可维护性
-│   ├── skill-development/       # 技能创建：YAML、渐进式披露
-│   ├── skill-quality-reviewer/  # 技能评估：4 维评分
-│   ├── skill-improver/          # 技能进化：合并改进
-│   ├── kaggle-learner/          # 从 Kaggle 获胜解决方案中学习
-│   ├── doc-coauthoring/         # 文档协作工作流
 │   ├── latex-conference-template-organizer  # Overleaf 模板清理
 │   └── ... （10+ 更多技能）
 │
@@ -362,7 +354,7 @@ claude-scholar/
 │       ├── sc-improve.md         # 代码改进
 │       └── ...
 │
-├── agents/              # 14 个专业代理（专注任务委托）
+├── agents/              # 13 个专业代理（专注任务委托）
 │   ├── literature-reviewer.md   # 文献搜索和趋势分析
 │   ├── data-analyst.md          # 自动化数据分析和可视化
 │   ├── rebuttal-writer.md       # 系统化 rebuttal 写作
@@ -370,7 +362,6 @@ claude-scholar/
 │   ├── architect.md             # 系统设计：架构决策
 │   ├── code-reviewer.md         # 审查代码：质量、安全、最佳实践
 │   ├── tdd-guide.md             # 指导 TDD：测试优先开发
-│   ├── kaggle-miner.md          # 从 Kaggle 提取工程实践
 │   ├── build-error-resolver.md  # 修复构建错误：分析和解决
 │   ├── refactor-cleaner.md      # 移除死代码：检测和清理
 │   ├── bug-analyzer.md          # 深度代码执行流分析和根因调查
@@ -403,18 +394,17 @@ claude-scholar/
 
 ## 功能亮点
 
-### 技能（49 个）
+### 技能（23 个）
+
+写论文用不到的技能放在可选插件 [claude-scholar-extras](extras/README.md)：Obsidian、日常编码、插件开发、研究构思、Kaggle、ZK 电路审计。
 
 **写作与学术：**
 - `ml-paper-writing` - 顶级会议/期刊的完整论文写作指导
 - `writing-anti-ai` - 移除 AI 写作模式（双语支持）
 - `writing-anti-ai-loop` - 整篇改稿，六个阶段逐一把关
-- `doc-coauthoring` - 结构化文档协作工作流
 - `latex-conference-template-organizer` - LaTeX 模板管理
-- `daily-paper-generator` - 自动化每日论文生成，用于研究追踪
 
 **研究工作流：**
-- `research-ideation` - 研究启动：5W1H 头脑风暴、文献综述、Gap 分析
 - `results-analysis` - 实验分析：统计检验、可视化、消融实验
 - `review-response` - 系统化 rebuttal 写作，语气管理
 - `paper-self-review` - 多项质量检查清单（含图表与 LaTeX 数学公式规范）
@@ -423,30 +413,11 @@ claude-scholar/
 - `paper-figure-generator` - 学术论文概念图生成（系统总览、Pipeline、架构图等，基于 AutoFigure-Edit，生成可编辑 SVG）
 
 **开发：**
-- `daily-coding` - 日常编码检查清单（极简模式，自动触发）
 - `git-workflow` - Git 最佳实践（Conventional Commits、分支）
-- `code-review-excellence` - 代码审查指南
-- `bug-detective` - Python、Bash、JS/TS 调试
-- `architecture-design` - ML 项目设计模式
-- `verification-loop` - 测试和验证
-
-**安全审计：**
-- `circom-auditor` - Circom / ZK 电路审计：soundness、completeness、隐私、约束缺陷（17 agent 委派工作流，vendored 自 [zk-skills](https://github.com/zksecurity/zk-skills)）
-
-**插件开发：**
-- `skill-development` - 技能创建指南
-- `skill-improver` - 技能改进工具
-- `skill-quality-reviewer` - 质量评估
-- `command-development` - 斜杠命令创建
-- `agent-identifier` - 代理配置
-- `hook-development` - 钩子开发指南
-- `mcp-integration` - MCP 服务器集成
 
 **工具：**
-- `uv-package-manager` - 现代 Python 包管理
 - `planning-with-files` - 基于 Markdown 的规划
 - `lineage` - 可选开启的实验脉络页面：哪些线在跑、哪些悄悄停了、哪些结果论文根本没读
-- `kaggle-learner` - 从 Kaggle 解决方案中学习
 
 ### 命令（50+）
 
@@ -474,7 +445,7 @@ claude-scholar/
 | `/learn` | 提取可重用模式 |
 | `/sc` | SuperClaude 命令套件（20+ 命令） |
 
-### 代理（14 个专业）
+### 代理（13 个专业）
 
 **研究代理：**
 - **literature-reviewer** - 文献搜索、分类和趋势分析
@@ -488,7 +459,6 @@ claude-scholar/
 - **code-reviewer** - 审查代码质量
 - **refactor-cleaner** - 移除死代码
 - **tdd-guide** - 指导 TDD 工作流
-- **kaggle-miner** - 提取 Kaggle 工程实践
 - **bug-analyzer** - 深度代码执行流分析和根因调查
 - **dev-planner** - 实施规划和任务拆解
 
@@ -504,10 +474,10 @@ Claude Scholar 支持两个运行时环境：
 
 | | Claude Code | Codex |
 |---|------------|-------|
-| **技能** | 35 个（完整） | 27 个通用 + 6 个参考 |
+| **技能** | 23 个，另有 32 个在可选插件 | 相同 |
 | **钩子** | 5 个自动化 | 不适用（using-claude-scholar 技能替代） |
 | **命令** | 50+ 斜杠命令 | 不适用（直接使用技能） |
-| **代理** | 14 个专业 | 14 个（通过 `spawn_agent`） |
+| **代理** | 13 个专业 | 13 个（通过 `spawn_agent`） |
 | **安装** | 克隆 / 插件 | 仅符号链接（原生技能发现） |
 
 ### 安装选项
@@ -526,11 +496,14 @@ claude plugin marketplace add OniReimu/claude-scholar
 
 # 第二步：安装插件
 claude plugin install claude-scholar@claude-scholar
+
+# 可选：Obsidian、编码、插件开发和 ZK 审计技能
+claude plugin install claude-scholar-extras@claude-scholar
 ```
 
 **优势**：自动组件发现、版本跟踪、通过 `claude plugin update` 便捷更新。
 
-**包含**：所有 35 个技能、50+ 命令、14 个代理、5 个钩子和项目规则。
+**包含**：23 个技能、13 个代理、命令、5 个钩子和项目规则。
 
 ##### 选项 2：完整安装（Git Clone）
 
@@ -538,7 +511,7 @@ claude plugin install claude-scholar@claude-scholar
 
 ```bash
 # 克隆仓库（--recursive 拉取 vendored skills：
-# scientific-figure-making、fireworks-tech-graph、circom-auditor）
+# scientific-figure-making、fireworks-tech-graph，以及 extras/ 里的 circom-auditor）
 git clone --recursive https://github.com/OniReimu/claude-scholar.git ~/.claude
 
 # 已经克隆但没拉 submodule？
@@ -547,7 +520,7 @@ git -C ~/.claude submodule update --init --recursive
 # 重启 Claude Code CLI
 ```
 
-**包含**：所有 35 个技能、50+ 命令、14 个代理、5 个钩子和项目规则。
+**包含**：23 个技能、13 个代理、命令、5 个钩子和项目规则。
 
 ##### 选项 3：最小化安装
 
@@ -561,12 +534,12 @@ git clone https://github.com/OniReimu/claude-scholar.git /tmp/claude-scholar
 mkdir -p ~/.claude/hooks ~/.claude/skills
 cp /tmp/claude-scholar/hooks/*.js ~/.claude/hooks/
 cp -r /tmp/claude-scholar/skills/ml-paper-writing ~/.claude/skills/
-cp -r /tmp/claude-scholar/skills/research-ideation ~/.claude/skills/
+cp -r /tmp/claude-scholar/extras/skills/research-ideation ~/.claude/skills/
 cp -r /tmp/claude-scholar/skills/results-analysis ~/.claude/skills/
 cp -r /tmp/claude-scholar/skills/review-response ~/.claude/skills/
 cp -r /tmp/claude-scholar/skills/writing-anti-ai ~/.claude/skills/
 cp -r /tmp/claude-scholar/skills/git-workflow ~/.claude/skills/
-cp -r /tmp/claude-scholar/skills/bug-detective ~/.claude/skills/
+cp -r /tmp/claude-scholar/extras/skills/bug-detective ~/.claude/skills/
 
 # 清理
 rm -rf /tmp/claude-scholar
@@ -589,7 +562,7 @@ cp hooks/*.js ~/.claude/hooks/
 
 # - 特定技能
 cp -r skills/latex-conference-template-organizer ~/.claude/skills/
-cp -r skills/architecture-design ~/.claude/skills/
+cp -r extras/skills/architecture-design ~/.claude/skills/
 
 # - 特定代理
 cp agents/paper-miner.md ~/.claude/agents/
@@ -707,7 +680,7 @@ MIT 许可证
 
 - **[everything-claude-code](https://github.com/anthropics/everything-claude-code)** - Claude Code CLI 的综合资源
 - **[AI-research-SKILLs](https://github.com/zechenzhangAGI/AI-research-SKILLs)** - 研究导向的技能和配置
-- **[zk-skills](https://github.com/zksecurity/zk-skills)**（MIT，zkSecurity）- ZK 电路安全技能；`circom-auditor` 通过 `vendor/zk-skills` submodule 引入
+- **[zk-skills](https://github.com/zksecurity/zk-skills)**（MIT，zkSecurity）- ZK 电路安全技能；`circom-auditor` 通过 `extras/vendor/zk-skills` submodule 引入
 - **[Writing Guide](https://github.com/zlab-princeton-internal/writing-guide)** 和 **[Figure & Table Guide](https://github.com/zlab-princeton-internal/figure-guide)**（CC BY 4.0，Zhuang Liu）- 部分写作、版面、发布和作图检查改编自这两份指南
 
 这些项目为 Claude Scholar 的研究导向功能提供了宝贵的见解和基础。

@@ -76,7 +76,7 @@ rg -n "^\|[[:space:]]*${RULE_ID}[[:space:]]*\|" policy/README.md
 步骤：
 
 1. 根据 `phases` 字段定位相关 skill（至少选一个 entry skill）：
-   - `ideation` → `skills/research-ideation/SKILL.md`
+   - `ideation` → `extras/skills/research-ideation/SKILL.md`
    - `writing-*` → `skills/ml-paper-writing/SKILL.md` **(entry)**
    - `self-review` → `skills/paper-self-review/SKILL.md` **(entry)**
    - `revision` → `skills/review-response/SKILL.md`

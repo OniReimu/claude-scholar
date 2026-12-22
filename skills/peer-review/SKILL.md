@@ -32,8 +32,8 @@ Everything nearby is author-side and stays here:
 | restructuring their own draft (paragraph necessity, claim spine) | `claim-architecture-review` |
 | responding to reviews they **received** | `review-response` |
 | surveying a literature, not deciding one submission | `knows-literature` |
-| reviewing source code | `code-review-excellence` |
-| auditing a Circom / ZK circuit | `circom-auditor` |
+| reviewing source code | the `/code-review` command |
+| auditing a Circom / ZK circuit | `circom-auditor` (claude-scholar-extras) |
 
 When the role is genuinely ambiguous **and** the answer changes the deliverable, ask
 one question: *reviewing this for a venue, or checking your own paper?* Do not guess —

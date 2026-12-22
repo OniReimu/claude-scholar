@@ -8,8 +8,14 @@
     {
       "name": "claude-scholar",
       "source": "./",
-      "description": "Complete research lifecycle from ideation to publication — 50 skills, 50+ commands, 17 agents, 5 hooks",
-      "version": "1.48.0"
+      "description": "Research and paper writing: 23 skills with commands, agents and hooks",
+      "version": "2.0.0"
+    },
+    {
+      "name": "claude-scholar-extras",
+      "source": "./extras",
+      "description": "Optional companion to claude-scholar: 32 skills for Obsidian knowledge bases, everyday coding, building Claude Code plugins, research ideation, Kaggle and Circom / ZK circuit audits, with their commands and agents.",
+      "version": "1.0.0"
     }
   ]
 }

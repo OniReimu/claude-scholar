@@ -1,11 +1,12 @@
 # Claude Scholar — Codex Installation Script for Windows
 # Creates junction for native skill discovery
 #
-# Usage: .\scripts\install-codex-windows.ps1 [-RepoPath C:\path\to\claude-scholar]
+# Usage: .\scripts\install-codex-windows.ps1 [-RepoPath C:\path\to\claude-scholar] [-Extras]
 # Note: Run as Administrator for junction creation
 
 param(
-    [string]$RepoPath = ""
+    [string]$RepoPath = "",
+    [switch]$Extras
 )
 
 $ErrorActionPreference = "Stop"
@@ -45,10 +46,16 @@ $SkillsTargets = @(
     "$HOME\.codex\skills\claude-scholar"
 )
 
+if ($Extras) {
+    $SkillsTargets += "$HOME\.agents\skills\claude-scholar-extras"
+    $SkillsTargets += "$HOME\.codex\skills\claude-scholar-extras"
+}
+
 Write-Info "Creating skills junctions..."
 
 foreach ($SkillsTarget in $SkillsTargets) {
     $SkillsParent = Split-Path -Parent $SkillsTarget
+    $Source = if ($SkillsTarget -like "*-extras") { "$RepoPath\extras\skills" } else { "$RepoPath\skills" }
     if (-not (Test-Path $SkillsParent)) {
         New-Item -ItemType Directory -Path $SkillsParent -Force | Out-Null
     }
@@ -65,8 +72,8 @@ foreach ($SkillsTarget in $SkillsTargets) {
     }
 
     # Create directory junction (works without admin on modern Windows)
-    cmd /c mklink /J "$SkillsTarget" "$RepoPath\skills" | Out-Null
-    Write-Ok "Junction created: $SkillsTarget -> $RepoPath\skills"
+    cmd /c mklink /J "$SkillsTarget" "$Source" | Out-Null
+    Write-Ok "Junction created: $SkillsTarget -> $Source"
 }
 
 # --- Cleanup: remove legacy AGENTS.md if present ---

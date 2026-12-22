@@ -10,6 +10,7 @@ Personal Claude Code configuration repository, optimized for academic research a
 
 ## News
 
+- **2026-12-22 (v2.0.0)**: Split into two plugins. The main plugin keeps 23 skills for research and paper writing. 32 others move to the optional `claude-scholar-extras`, with nine `/obsidian-*` commands and three agents that depend on them. Nothing is deleted. If you use any of them, run `claude plugin install claude-scholar-extras@claude-scholar`; on Codex, rerun the installer with `--extras`.
 - **2026-12-22 (v1.48.0)**: Whole-paper revision now runs one fixed flow behind a gate script: reader pass, structure, one serial pass per chapter, scan for over-defence and internal details, reference check, final read. Scored rounds move to a reference file. References are compared with Crossref and arXiv records on every author, title, year, venue and DOI. Notation tables are for journals only and go in the appendix. A limitation may be explained through a deployment the paper already describes. The punctuation scanner no longer stops on `\citep[..][..]{}`, dotted file names or long papers.
 - **2026-12-22 (v1.47.0)**: Writing and figure guidance adapted from Zhuang Liu's writing and figure guides. The conclusion must add something the abstract does not contain; new appendix, layout and release checks; paragraph length targets; published versions cited over arXiv, without page or volume fields; round axis ticks. At ML conferences, Related Work goes before the conclusion and core results get detailed captions. Diagrams now use Arial, one core idea, and no gradients or shadows.
 - **2026-12-22 (v1.46.2)**: `paper-self-review` now runs the human reader pass as a checklist item on a full review instead of mentioning it as a tip. The abstract formula in `ml-paper-writing` closes on the main finding in one plain sentence, with a number optional. A whole-paper, chapter-by-chapter edit through `writing-anti-ai` now starts with the same reader pass, even for a single round.
@@ -129,7 +130,7 @@ Complete academic research lifecycle - 7 stages from idea to publication.
 
 Systematic research startup with idea generation and literature review:
 
-**Tools**: `research-ideation` skill + `literature-reviewer` agent
+**Tools**: `research-ideation` skill (extras) + `literature-reviewer` agent
 
 **Process**:
 - **5W1H Brainstorming**: What, Why, Who, When, Where, How → structured thinking framework
@@ -143,12 +144,12 @@ Systematic research startup with idea generation and literature review:
 
 Maintainable ML project structure for experiment code:
 
-**Tools**: `architecture-design` skill + `code-reviewer` agent + `git-workflow` skill
+**Tools**: `architecture-design` skill (extras) + `code-reviewer` agent + `git-workflow` skill
 
 **Process**:
 - **Structure**: Factory & Registry patterns → config-driven models (only `cfg` parameter) → enforced by `rules/coding-style.md`
 - **Code Style**: 200-400 line files → type hints required → `@dataclass(frozen=True)` for configs → max 3-level nesting
-- **Debug** (`bug-detective`): Error pattern matching for Python/Bash/JS → stack trace analysis → anti-pattern identification
+- **Debug** (`bug-detective`, extras): Error pattern matching for Python/Bash/JS → stack trace analysis → anti-pattern identification
 - **Git**: Conventional Commits (`feat/scope: message`) → branch strategy (master/develop/feature) → merge with `--no-ff`
 
 **Commands**: `/plan`, `/commit`, `/code-review`, `/tdd`
@@ -275,7 +276,7 @@ Session Start → Skill Evaluation → Session End → Session Stop
 Two specialized mining agents continuously extract knowledge to improve skills:
 
 - **paper-miner** (agent): Analyze research papers (PDF/DOCX/arXiv links) → extracts writing patterns, structure insights, venue requirements, rebuttal strategies → updates `ml-paper-writing/references/knowledge/` with categorized entries (structure.md, writing-techniques.md, submission-guides.md, review-response.md)
-- **kaggle-miner** (agent): Study winning Kaggle competition solutions → extract competition briefs, front-runner detailed technical analysis, code templates, best practices → update the `kaggle-learner` skill's knowledge base (`references/knowledge/[domain]/` directories, categorized by NLP/CV/Time Series/Tabular/Multimodal)
+- **kaggle-miner** (agent, extras): Study winning Kaggle competition solutions → extract competition briefs, front-runner detailed technical analysis, code templates, best practices → update the `kaggle-learner` skill's knowledge base (`references/knowledge/[domain]/` directories, categorized by NLP/CV/Time Series/Tabular/Multimodal)
 
 **Knowledge feedback loop**: Each paper or solution analyzed enriches the knowledge base, creating a self-improving system that evolves with your research.
 
@@ -287,7 +288,7 @@ Two specialized mining agents continuously extract knowledge to improve skills:
 skill-development → skill-quality-reviewer → skill-improver
 ```
 
-1. **Develop** (`skill-development`): Create skills with proper YAML frontmatter → clear descriptions with trigger phrases → progressive disclosure (lean SKILL.md, details in `references/`)
+1. **Develop** (`skill-development`, extras): Create skills with proper YAML frontmatter → clear descriptions with trigger phrases → progressive disclosure (lean SKILL.md, details in `references/`)
 2. **Review** (`skill-quality-reviewer`): 4-dimension quality assessment → Description Quality (25%), Content Organization (30%), Writing Style (20%), Structural Integrity (25%) → generates improvement plan with prioritized fixes
 3. **Improve** (`skill-improver`): Merges suggested changes → updates documentation → iterates on feedback → reads improvement plans and applies changes automatically
 
@@ -306,7 +307,7 @@ claude-scholar/
 │   ├── stop-summary.js          # Session stop - quick status check, temp file detection
 │   └── security-guard.js        # Security validation for file operations
 │
-├── skills/              # 35 specialized skills (domain knowledge + workflows)
+├── skills/              # 23 specialized skills (domain knowledge + workflows)
 │   ├── ml-paper-writing/        # Full paper writing: NeurIPS, ICML, ICLR, ACL, AAAI, COLM
 │   │   └── references/
 │   │       └── knowledge/        # Extracted patterns from successful papers
@@ -315,7 +316,6 @@ claude-scholar/
 │   │       ├── submission-guides.md   # Venue requirements (page limits, etc.)
 │   │       └── review-response.md     # Rebuttal strategies
 │   │
-│   ├── research-ideation/        # Research startup: 5W1H, literature review, gap analysis
 │   │   └── references/
 │   │       ├── 5w1h-framework.md           # Systematic thinking tool
 │   │       ├── gap-analysis-guide.md       # 5 types of research gaps
@@ -353,15 +353,7 @@ claude-scholar/
 │   │       ├── patterns-english.md    # English AI patterns to remove
 │   │       └── patterns-chinese.md     # Chinese AI patterns to remove
 │   │
-│   ├── architecture-design/     # ML project patterns: Factory, Registry, Config-driven
 │   ├── git-workflow/            # Git discipline: Conventional Commits, branching
-│   ├── bug-detective/           # Debugging: Python, Bash, JS/TS error patterns
-│   ├── code-review-excellence/  # Code review: security, performance, maintainability
-│   ├── skill-development/       # Skill creation: YAML, progressive disclosure
-│   ├── skill-quality-reviewer/  # Skill assessment: 4-dimension scoring
-│   ├── skill-improver/          # Skill evolution: merge improvements
-│   ├── kaggle-learner/          # Learn from Kaggle winning solutions
-│   ├── doc-coauthoring/         # Document collaboration workflow
 │   ├── latex-conference-template-organizer  # Template cleanup for Overleaf
 │   └── ... (10+ more skills)
 │
@@ -387,7 +379,7 @@ claude-scholar/
 │       ├── sc-improve.md         # Code improvement
 │       └── ...
 │
-├── agents/              # 14 specialized agents (focused task delegation)
+├── agents/              # 13 specialized agents (focused task delegation)
 │   ├── literature-reviewer.md   # Literature search and trend analysis
 │   ├── data-analyst.md          # Automated data analysis and visualization
 │   ├── rebuttal-writer.md       # Systematic rebuttal writing
@@ -395,7 +387,6 @@ claude-scholar/
 │   ├── architect.md             # System design: architecture decisions
 │   ├── code-reviewer.md         # Review code: quality, security, best practices
 │   ├── tdd-guide.md             # Guide TDD: test-first development
-│   ├── kaggle-miner.md          # Extract engineering practices from Kaggle
 │   ├── build-error-resolver.md  # Fix build errors: analyze and resolve
 │   ├── refactor-cleaner.md      # Remove dead code: detect and cleanup
 │   ├── bug-analyzer.md          # Deep code execution flow analysis and root cause investigation
@@ -432,18 +423,17 @@ claude-scholar/
 
 ## Feature Highlights
 
-### Skills (49 total)
+### Skills (23)
+
+Skills that paper writing does not need are in the optional plugin [claude-scholar-extras](extras/README.md): Obsidian, everyday coding, plugin building, research ideation, Kaggle, ZK circuit audit.
 
 **Writing & Academic:**
 - `ml-paper-writing` - Full paper writing guidance for top conferences/journals
 - `writing-anti-ai` - Remove AI writing patterns (bilingual support)
 - `writing-anti-ai-loop` - Revise a whole existing draft in six gated stages
-- `doc-coauthoring` - Structured document collaboration workflow
 - `latex-conference-template-organizer` - LaTeX template management
-- `daily-paper-generator` - Automated daily paper generation for research tracking
 
 **Research Workflow:**
-- `research-ideation` - Research startup: 5W1H brainstorming, literature review, gap analysis
 - `results-analysis` - Experiment analysis: statistical testing, visualization, ablation studies
 - `review-response` - Systematic rebuttal writing with tone management
 - `paper-self-review` - multi-item quality checklist for paper self-assessment (figures + LaTeX math conformance)
@@ -452,30 +442,11 @@ claude-scholar/
 - `paper-figure-generator` - Generate editable SVG academic figures (system overviews, pipelines, architectures) via AutoFigure-Edit
 
 **Development:**
-- `daily-coding` - Daily coding checklist (minimal, auto-triggered)
 - `git-workflow` - Git best practices (Conventional Commits, branching)
-- `code-review-excellence` - Code review guidelines
-- `bug-detective` - Debugging for Python, Bash, JS/TS
-- `architecture-design` - ML project design patterns
-- `verification-loop` - Testing and validation
-
-**Security Audit:**
-- `circom-auditor` - Circom / ZK circuit audit: soundness, completeness, privacy, constraint bugs (17-agent delegated workflow, vendored from [zk-skills](https://github.com/zksecurity/zk-skills))
-
-**Plugin Development:**
-- `skill-development` - Skill creation guide
-- `skill-improver` - Skill improvement tools
-- `skill-quality-reviewer` - Quality assessment
-- `command-development` - Slash command creation
-- `agent-identifier` - Agent configuration
-- `hook-development` - Hook development guide
-- `mcp-integration` - MCP server integration
 
 **Utilities:**
-- `uv-package-manager` - Modern Python package management
 - `planning-with-files` - Markdown-based planning
 - `lineage` - Opt-in experiment-lineage page for a research project: which lines are running, which stalled, which results the paper never reads
-- `kaggle-learner` - Learn from Kaggle solutions
 
 ### Commands (50+)
 
@@ -503,7 +474,7 @@ claude-scholar/
 | `/learn` | Extract reusable patterns |
 | `/sc` | SuperClaude command suite (20+ commands) |
 
-### Agents (14 specialized)
+### Agents (13 specialized)
 
 **Research Agents:**
 - **literature-reviewer** - Literature search, classification, and trend analysis
@@ -517,7 +488,6 @@ claude-scholar/
 - **code-reviewer** - Review code quality
 - **refactor-cleaner** - Remove dead code
 - **tdd-guide** - Guide TDD workflow
-- **kaggle-miner** - Extract Kaggle engineering practices
 - **bug-analyzer** - Deep code execution flow analysis and root cause investigation
 - **dev-planner** - Implementation planning and task breakdown
 
@@ -533,10 +503,10 @@ Claude Scholar supports two runtimes:
 
 | | Claude Code | Codex |
 |---|------------|-------|
-| **Skills** | 35 (full) | 27 universal + 6 reference |
+| **Skills** | 23, plus 32 in the optional plugin | The same |
 | **Hooks** | 5 automated | N/A (using-claude-scholar skill replaces) |
 | **Commands** | 50+ slash commands | N/A (use skills directly) |
-| **Agents** | 14 specialized | 14 (via `spawn_agent`) |
+| **Agents** | 13 specialized | 13 (via `spawn_agent`) |
 | **Install** | Clone / Plugin | Symlink only (native skill discovery) |
 
 ### Installation Options
@@ -555,11 +525,14 @@ claude plugin marketplace add OniReimu/claude-scholar
 
 # Step 2: Install plugin
 claude plugin install claude-scholar@claude-scholar
+
+# Optional: Obsidian, coding, plugin-building and ZK audit skills
+claude plugin install claude-scholar-extras@claude-scholar
 ```
 
 **Benefits**: Automatic component discovery, version tracking, easy updates via `claude plugin update`.
 
-**Includes**: All 35 skills, 50+ commands, 14 agents, 5 hooks, and project rules.
+**Includes**: 23 skills, 13 agents, commands, 5 hooks, and project rules.
 
 ##### Option 2: Full Installation (Git Clone)
 
@@ -567,7 +540,7 @@ Complete setup by cloning directly to `~/.claude`:
 
 ```bash
 # Clone the repository (--recursive pulls vendored skills:
-# scientific-figure-making, fireworks-tech-graph, circom-auditor)
+# scientific-figure-making, fireworks-tech-graph, and circom-auditor in extras/)
 git clone --recursive https://github.com/OniReimu/claude-scholar.git ~/.claude
 
 # Already cloned without submodules?
@@ -576,7 +549,7 @@ git -C ~/.claude submodule update --init --recursive
 # Restart Claude Code CLI
 ```
 
-**Includes**: All 35 skills, 50+ commands, 14 agents, 5 hooks, and project rules.
+**Includes**: 23 skills, 13 agents, commands, 5 hooks, and project rules.
 
 ##### Option 3: Minimal Installation
 
@@ -590,12 +563,12 @@ git clone https://github.com/OniReimu/claude-scholar.git /tmp/claude-scholar
 mkdir -p ~/.claude/hooks ~/.claude/skills
 cp /tmp/claude-scholar/hooks/*.js ~/.claude/hooks/
 cp -r /tmp/claude-scholar/skills/ml-paper-writing ~/.claude/skills/
-cp -r /tmp/claude-scholar/skills/research-ideation ~/.claude/skills/
+cp -r /tmp/claude-scholar/extras/skills/research-ideation ~/.claude/skills/
 cp -r /tmp/claude-scholar/skills/results-analysis ~/.claude/skills/
 cp -r /tmp/claude-scholar/skills/review-response ~/.claude/skills/
 cp -r /tmp/claude-scholar/skills/writing-anti-ai ~/.claude/skills/
 cp -r /tmp/claude-scholar/skills/git-workflow ~/.claude/skills/
-cp -r /tmp/claude-scholar/skills/bug-detective ~/.claude/skills/
+cp -r /tmp/claude-scholar/extras/skills/bug-detective ~/.claude/skills/
 
 # Cleanup
 rm -rf /tmp/claude-scholar
@@ -618,7 +591,7 @@ cp hooks/*.js ~/.claude/hooks/
 
 # - Specific skills
 cp -r skills/latex-conference-template-organizer ~/.claude/skills/
-cp -r skills/architecture-design ~/.claude/skills/
+cp -r extras/skills/architecture-design ~/.claude/skills/
 
 # - Specific agents
 cp agents/paper-miner.md ~/.claude/agents/
@@ -736,7 +709,7 @@ This project is inspired by and builds upon excellent work from the community:
 
 - **[everything-claude-code](https://github.com/anthropics/everything-claude-code)** - Comprehensive resource for Claude Code CLI
 - **[AI-research-SKILLs](https://github.com/zechenzhangAGI/AI-research-SKILLs)** - Research-focused skills and configurations
-- **[zk-skills](https://github.com/zksecurity/zk-skills)** (MIT, zkSecurity) - ZK circuit security skills; `circom-auditor` is vendored via the `vendor/zk-skills` submodule
+- **[zk-skills](https://github.com/zksecurity/zk-skills)** (MIT, zkSecurity) - ZK circuit security skills; `circom-auditor` is vendored via the `extras/vendor/zk-skills` submodule
 - **[Writing Guide](https://github.com/zlab-princeton-internal/writing-guide)** and **[Figure & Table Guide](https://github.com/zlab-princeton-internal/figure-guide)** (CC BY 4.0, Zhuang Liu) - several writing, layout, release and figure checks are adapted from them
 
 These projects provided valuable insights and foundations for the research-oriented features in Claude Scholar.

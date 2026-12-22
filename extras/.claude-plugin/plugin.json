@@ -1,0 +1,20 @@
+{
+  "name": "claude-scholar-extras",
+  "version": "1.0.0",
+  "description": "Optional companion to claude-scholar: 32 skills for Obsidian knowledge bases, everyday coding, building Claude Code plugins, research ideation, Kaggle and Circom / ZK circuit audits, with their commands and agents.",
+  "author": {
+    "name": "OniReimu",
+    "url": "https://github.com/OniReimu"
+  },
+  "repository": "https://github.com/OniReimu/claude-scholar",
+  "license": "MIT",
+  "keywords": [
+    "obsidian",
+    "research",
+    "coding",
+    "plugin-development",
+    "circom",
+    "zero-knowledge",
+    "security-audit"
+  ]
+}

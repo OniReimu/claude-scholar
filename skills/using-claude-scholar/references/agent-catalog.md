@@ -1,4 +1,4 @@
-# Agent Catalog (14 Agents)
+# Agent Catalog
 
 ## Research Agents
 
@@ -8,7 +8,6 @@
 | **data-analyst** | Automated data analysis and visualization |
 | **rebuttal-writer** | Systematic rebuttal writing with tone optimization |
 | **paper-miner** | Extract writing knowledge from successful papers |
-| **kaggle-miner** | Extract engineering practices from Kaggle solutions |
 
 ## Development Agents
 

@@ -107,25 +107,23 @@ Key files:
 ### Supporting Workflows
 
 - **Automation**: 5 Hooks auto-trigger at various session stages (skill evaluation, environment init, work summary, security checks)
-- **Knowledge Extraction**: `paper-miner` and `kaggle-miner` agents continuously extract knowledge from papers and competitions
-- **Skill Evolution**: `skill-development` → `skill-quality-reviewer` → `skill-improver` three-step improvement cycle
+- **Knowledge Extraction**: the `paper-miner` agent extracts writing knowledge from papers
+- **Skill Evolution** (extras): `skill-development` → `skill-quality-reviewer` → `skill-improver`
 
 ---
 
 ## Skills Catalog
 
-### 🔬 Research & Analysis (8 skills)
+### 🔬 Research & Analysis
 
-- **research-ideation**: Research ideation startup (5W1H, literature review, gap analysis, research question formulation)
 - **results-analysis**: Experiment results analysis (statistical tests, visualization, ablation studies); plotting implementation delegates to `scientific-figure-making`
 - **scientific-figure-making**: Publication-quality matplotlib figures (grouped bars, trends, heatmaps, scatter) with standardized API, semantic palette, and print-safe patterns (upstream: [figures4papers](https://github.com/ChenLiu-1996/figures4papers), via `vendor/figures4papers` submodule)
 - **fireworks-tech-graph**: Technical diagram generation (flowcharts, sequence diagrams, UML, state machines, decision trees, DFD, BPMN) with 7 visual styles and semantic shape system (upstream: [fireworks-tech-graph](https://github.com/yizhiyanhua-ai/fireworks-tech-graph), via `vendor/fireworks-tech-graph` submodule). 用户可将 `paper-figure-generator` 的 `method.txt` 直接迁移到此 skill
 - **citation-verification**: Citation verification (multi-layer: format → API → metadata → content)
-- **daily-paper-generator**: Daily paper generator for research tracking
 - **research-workspace-layout**: 研究仓库目录契约的落地，**两种入口**——全新项目从 `assets/` 脚手架起步（契约模板 + link file + figure-manifest + EXP 七件套 + gitignore starter），已有老结构的项目走 `references/migration-playbook.md` retrofit。把 [research-workspace-governance](https://github.com/DELONG-L/Research-Workflow-Skills) 的 `PROJECT-WORKSPACE.md` 契约应用到已有仓库，外加把 Overleaf 作为 submodule 挂载的全部注意事项。拓扑按**闭集**处理（根目录只许 `experiments/ src/ configs/ scripts/ data/ artifacts/ paper/`）—— 会长出十一个 `cache_*` 不是因为有人决定要十一个，而是没有任何地方规定第十二个该去哪。自带 `scripts/validate_workspace.py`（契约 front matter、声明的 source root 是否真在版本控制里、`EXP-*` 记录是否越界、link file 的 `parent_contract` 是否解析得到、manifest 溯源完整性、submodule 是否被当成普通 blob 双重跟踪、根目录越界项）。**路由规则**: 目录整理 / 加契约 / 接 Overleaf submodule / "submodule has untracked changes" 一律走本 skill；`latex-conference-template-organizer`（模板整理）、`lineage`（实验谱系叙事）、`git-workflow`（通用 git 规范）都不能替代
 - **paper-figure-generator**: Academic paper figure generation (system overview, pipeline, architecture diagrams, etc., powered by AutoFigure-Edit, produces editable SVG). 论文概念图的默认选择
 
-### 📝 Paper Writing & Publication (9 skills)
+### 📝 Paper Writing & Publication
 
 - **ml-paper-writing**: ML/AI paper writing assistant
   - Conferences: NeurIPS, ICML, ICLR, ACL, AAAI, COLM
@@ -137,40 +135,21 @@ Key files:
 - **review-response**: Systematic rebuttal writing
 - **peer-review**: Reviewer-side routing skill — classifies a reviewer assignment and hands off to the separately installed [`more-than-peer-review`](https://github.com/DELONG-L/More-Than-Peer-Review-Skill) (`/more-than-peer-review` in Claude Code, `$more-than-peer-review` in Codex). Carries **no** review logic of its own. **路由规则**: 用户在为某个 venue 审别人的稿子一律走本 skill；`paper-self-review`（自审）/ `review-response`（回复审稿意见）都是作者侧，不能替代
 - **post-acceptance**: Post-acceptance processing (presentations, posters, promotion)
-- **doc-coauthoring**: Document co-authoring workflow
 - **latex-conference-template-organizer**: LaTeX conference template organization
 
-### 💻 Development Workflow (6 skills)
+### 💻 Development Workflow
 
-- **daily-coding**: Daily coding checklist (minimal mode, auto-trigger)
 - **git-workflow**: Git workflow standards (Conventional Commits, branch management)
-- **code-review-excellence**: Code review best practices
-- **bug-detective**: Debugging and error investigation (Python, Bash/Zsh, JavaScript/TypeScript)
-- **architecture-design**: ML project code architecture and design patterns
-- **verification-loop**: Verification loops and testing
 
-### 🔐 Security Audit (1 skill)
-
-- **circom-auditor**: Circom / ZK circuit security audit — soundness, completeness, privacy, constraint bugs (under-constrained `<--`, missing range checks, non-boolean selectors, field wraparound, nullifier binding). Defaults to a 17-agent delegated audit (≤6 concurrent); `local mode` forces a single-agent pass; `--file-output` writes the report under `assets/findings/`. **路由规则**: 任何 `.circom` 文件或 ZK 电路安全问题一律走本 skill，不要用 `code-review-excellence` / `bug-detective` 代替。Upstream: [zk-skills](https://github.com/zksecurity/zk-skills) by zkSecurity, via `vendor/zk-skills` submodule (read-only — 改动提交上游，不要改 symlink 目标)
-
-### 🔌 Plugin Development (8 skills)
-
-- **skill-development**: Skill development guide
-- **skill-improver**: Skill improvement tool
-- **skill-quality-reviewer**: Skill quality review
-- **command-development**: Slash command development
-- **command-name**: Plugin structure guide
-- **agent-identifier**: Agent development configuration
-- **hook-development**: Hook development and event handling
-- **mcp-integration**: MCP server integration
-
-### 🧪 Tools & Utilities (3 skills)
+### 🧪 Tools & Utilities
 
 - **planning-with-files**: Planning and progress tracking with Markdown files
-- **uv-package-manager**: uv package manager usage
-- **kaggle-learner**: Kaggle competition learning
 
-### 🔧 System (2 skills)
+### 📦 Optional: claude-scholar-extras
+
+Obsidian, everyday coding, plugin building, research ideation, Kaggle and Circom / ZK audit skills live in `extras/`, a second plugin in the same marketplace. See `extras/README.md`. A `.circom` file or ZK circuit question goes to its `circom-auditor`.
+
+### 🔧 System
 
 - **using-claude-scholar**: Meta skill ensuring correct use of the Claude Scholar skill system, enforcing skill evaluation discipline
 - **policy-rule-creator**: Policy Engine rule creation wizard (requirements → Rule Card → Registry → Integration Marker → Lint → validation)
@@ -261,7 +240,6 @@ Key files:
 - **dev-planner** - Development task planning and decomposition
 - **refactor-cleaner** - Code refactoring and cleanup
 - **tdd-guide** - TDD workflow guidance
-- **kaggle-miner** - Kaggle engineering practice extraction
 
 ### Design & Content Agents
 

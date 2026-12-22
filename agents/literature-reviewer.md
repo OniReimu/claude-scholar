@@ -149,7 +149,7 @@ Generate the following files in the working directory:
 
 **Integration with research-ideation skill:**
 
-Reference the research-ideation skill for detailed methodologies:
+When the optional `claude-scholar-extras` plugin is installed, its research-ideation skill has the detailed methodologies:
 - Use `references/literature-search-strategies.md` for search techniques
 - Use `references/research-question-formulation.md` for question design
 - Use `references/method-selection-guide.md` for method recommendations

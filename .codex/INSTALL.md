@@ -34,6 +34,8 @@ Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 
 1. Creates a **symlink** from `~/.agents/skills/claude-scholar` → your cloned repo's `skills/` directory
 
+Add `--extras` (Windows: `-Extras`) to link the optional skills in `extras/skills/` as well: Obsidian, everyday coding, plugin building, research ideation, Kaggle and ZK circuit audit.
+
 This means:
 - **Zero maintenance updates**: `git pull` in `~/claude-scholar` updates everything instantly
 - **No file duplication**: Skills are accessed via symlink, not copied

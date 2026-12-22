@@ -12,6 +12,7 @@ on:
   push:
     paths:
       - 'skills/**'
+      - 'extras/**'
       - 'agents/**'
       - 'commands/**'
       - 'scripts/validate_skills.py'
@@ -19,6 +20,7 @@ on:
   pull_request:
     paths:
       - 'skills/**'
+      - 'extras/**'
       - 'agents/**'
       - 'commands/**'
       - 'scripts/validate_skills.py'
